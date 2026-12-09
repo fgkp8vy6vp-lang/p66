@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>한능검 66일 합격 플래너</title>
+
+  <!-- iOS 네이티브 웹 앱(PWA) 설정 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="한능검" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#F2F4F7" id="meta-theme-color" />
+
+  <!-- 홈 화면 아이콘 (iOS는 apple-touch-icon, 나머지는 manifest) -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+
+  <style>
+    /* =========================================================================
+       1. 디자인 토큰 & 다크/라이트 테마 변수 (Zero-Lag 순수 CSS)
+       ========================================================================= */
+    :root {
+      --bg-app: #F2F4F7;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F8FAFC;
+      --bg-pill: #E8ECF2;
+      --bg-tabbar: rgba(255, 255, 255, 0.88);
+      --text-primary: #191F28;
+      --text-secondary: #4E5968;
+      --text-tertiary: #8B95A1;
+      --border-subtle: rgba(0, 0, 0, 0.06);
+      --accent-blue: #3182F6;
+      --accent-blue-soft: rgba(49, 130, 246, 0.12);
+      --accent-navy: #1B365D;
+      --accent-gold: #F59E0B;
+      --accent-green: #00B87C;
+      --accent-green-soft: rgba(0, 184, 124, 0.12);
+      --accent-red: #F04452;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.03);
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #101012;
+      --bg-card: #1C1C1E;
+      --bg-elevated: #262629;
+      --bg-pill: #2C2C2E;
+      --bg-tabbar: rgba(28, 28, 30, 0.88);
+      --text-primary: #F9FAFB;
+      --text-secondary: #B0B8C1;
+      --text-tertiary: #6B7684;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-blue: #4593FC;
+      --accent-blue-soft: rgba(69, 147, 252, 0.16);
+      --accent-navy: #3B82F6;
+      --accent-gold: #FBBF24;
+      --accent-green: #10B981;
+      --accent-green-soft: rgba(16, 185, 129, 0.16);
+      --accent-red: #F87171;
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    /* =========================================================================
+       2. 네이티브 60fps 터치 & 스크롤 최적화
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      font-family: inherit;
+    }
+
+    /* 하드웨어 가속 탭 피드백 */
+    .tap-scale {
+      transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), opacity 0.14s ease;
+      will-change: transform;
+    }
+    .tap-scale:active {
+      transform: scale3d(0.96, 0.96, 1);
+      opacity: 0.88;
+    }
+
+    /* 메인 뷰 컨테이너 */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 88px);
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* 공통 카드 스타일 */
+    .card {
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+      transform: translateZ(0);
+    }
+
+    /* 상단 앱 바 */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .app-title-wrap h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dday-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 가로 날짜 피커 (Date Pill Scroller) */
+    .date-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      margin: 0 -2px 6px;
+      scroll-behavior: smooth;
+    }
+    .date-strip::-webkit-scrollbar { display: none; }
+
+    .date-pill {
+      flex: 0 0 54px;
+      height: 68px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .date-pill .dow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+    .date-pill .dom {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .date-pill .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .date-pill.has-progress .dot { background: var(--accent-blue); }
+    .date-pill.is-complete .dot { background: var(--accent-green); }
+
+    .date-pill.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      box-shadow: 0 6px 14px rgba(49, 130, 246, 0.28);
+      transform: translateY(-2px);
+    }
+    .date-pill.active .dow,
+    .date-pill.active .dom {
+      color: #FFFFFF;
+    }
+    .date-pill.active .dot {
+      background: #FFFFFF;
+    }
+
+    /* 배지 스타일 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .badge-1 { background: rgba(49, 130, 246, 0.12); color: #3182F6; }
+    .badge-2 { background: rgba(0, 184, 124, 0.12); color: #00A870; }
+    .badge-3 { background: rgba(245, 158, 11, 0.14); color: #D97706; }
+    .badge-4 { background: rgba(240, 68, 82, 0.12); color: #F04452; }
+
+    .cat-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+    }
+
+    /* 진행률 바 */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-pill);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-blue);
+      border-radius: 99px;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: width;
+    }
+    .progress-fill.done {
+      background: var(--accent-green);
+    }
+
+    /* 체크리스트 항목 */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .task-item:active {
+      background: var(--bg-elevated);
+    }
+    .checkbox-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      border: 2px solid var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .task-item.checked .checkbox-box {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      transform: scale(1.05);
+    }
+    .task-text {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text-primary);
+      transition: color 0.15s ease;
+    }
+    .task-item.checked .task-text {
+      color: var(--text-tertiary);
+      text-decoration: line-through;
+    }
+
+    /* 커스텀 할 일 추가 폼 */
+    .add-task-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .input-clean {
+      flex: 1;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .input-clean:focus {
+      border-color: var(--accent-blue);
+    }
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 메모 박스 */
+    .memo-area {
+      width: 100%;
+      min-height: 74px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      resize: none;
+      outline: none;
+    }
+    .memo-area:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* =========================================================================
+       3. 달력 뷰 (2026.12 / 2027.01 / 2027.02)
+       ========================================================================= */
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 6px;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-card);
+      border-color: var(--text-primary);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      padding-bottom: 6px;
+    }
+    .cal-cell {
+      aspect-ratio: 1 / 1.15;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 13px;
+      font-weight: 700;
+      position: relative;
+    }
+    .cal-cell.in-plan {
+      background: var(--bg-elevated);
+      cursor: pointer;
+    }
+    .cal-cell.out-plan {
+      color: var(--text-tertiary);
+      opacity: 0.35;
+    }
+    .cal-cell.is-selected {
+      outline: 2px solid var(--accent-blue);
+    }
+    .cal-cell.done-all {
+      background: var(--accent-green-soft);
+      color: var(--accent-green);
+    }
+    .cal-cell.done-part {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+    }
+    .cal-cell.dimmed {
+      opacity: 0.25;
+    }
+    .cal-stage-bar {
+      width: 14px;
+      height: 3px;
+      border-radius: 99px;
+    }
+
+    /* =========================================================================
+       4. 통계 및 약점 단권화 노트 뷰
+       ========================================================================= */
+    .stats-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .era-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .note-card-item {
+      background: var(--bg-elevated);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* =========================================================================
+       5. 상단 세그먼트 탭 (앱 하단 탭바와 겹치지 않도록 위에 배치)
+       ========================================================================= */
+    .seg-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      background: var(--bg-pill);
+    }
+    .seg-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 4px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .seg-item.active {
+      background: var(--bg-card);
+      color: var(--accent-blue);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .seg-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* 뷰 전환 제어 */
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeSlide 0.18s ease-out; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 모달 & 토스트 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: var(--safe-bottom);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+    }
+
+    .toast-pill {
+      position: fixed;
+      top: calc(var(--safe-top) + 10px);
+      left: 50%;
+      transform: translate3d(-50%, -20px, 0);
+      background: rgba(25, 31, 40, 0.92);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 99px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .toast-pill.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <main class="scroll-area" id="main-scroll">
+
+    <!-- 상단 공통 헤더 -->
+    <header class="top-header">
+      <div class="app-title-wrap">
+        <h1>
+          <span>한능검 심화</span>
+          <span class="dday-chip" id="header-dday">D-66</span>
+        </h1>
+        <p style="font-size:12px; color:var(--text-tertiary); margin-top:2px;" id="header-subtitle">
+          2026.12.10 ~ 2027.02.13 · 제82회 심화 · 접수 1/12~1/19
+        </p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn tap-scale" onclick="jumpToToday()" title="오늘로 이동" aria-label="오늘로 이동">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/>
+          </svg>
+        </button>
+        <button class="icon-btn tap-scale" onclick="toggleTheme()" title="다크모드 전환" aria-label="테마 전환" id="theme-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 상단 세그먼트 탭 -->
+    <nav class="seg-nav" role="tablist">
+      <button class="seg-item active tap-scale" data-tab="today" onclick="switchTab('today')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>오늘 학습</span>
+      </button>
+      <button class="seg-item tap-scale" data-tab="calendar" onclick="switchTab('calendar')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span>전체 달력</span>
+      </button>
+      <button class="seg-item tap-scale" data-tab="stats" onclick="switchTab('stats')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+        </svg>
+        <span>통계·단권화</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         [TAB 1] 오늘 학습 (Selected Day View)
+         ===================================================================== -->
+    <section id="view-today" class="view-section active">
+      <!-- 가로 스크롤 날짜 피커 -->
+      <div class="date-strip" id="date-strip"></div>
+
+      <!-- 선택된 날짜의 메인 미션 카드 -->
+      <div class="card" id="day-main-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-1" id="day-stage-badge">1단계 · 개념 40강</span>
+            <span style="font-size:12px; font-weight:700; color:var(--text-tertiary);" id="day-counter-label">DAY 1 / 66</span>
+          </div>
+          <button class="tap-scale" onclick="toggleAllCurrentDay()" id="day-all-btn"
+            style="border:none; background:var(--bg-pill); color:var(--text-secondary); font-size:11px; font-weight:700; padding:5px 10px; border-radius:9px; cursor:pointer;">
+            전체 완료
+          </button>
+        </div>
+
+        <h2 style="font-size:18px; font-weight:800; letter-spacing:-0.3px; margin-bottom:4px;" id="day-title">
+          1~2강 수강 (OT · 선사시대)
+        </h2>
+        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;" id="day-date-full">
+          2026년 12월 10일 목요일
+        </p>
+
+        <!-- 일일 달성률 바 -->
+        <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+          <span style="color:var(--text-secondary);">오늘 달성률</span>
+          <span style="color:var(--accent-blue);" id="day-progress-text">0%</span>
+        </div>
+        <div class="progress-track" style="margin-bottom:14px;">
+          <div class="progress-fill" id="day-progress-bar" style="width:0%"></div>
+        </div>
+
+        <!-- 세부 체크리스트 목록 -->
+        <div id="day-tasks-list"></div>
+
+        <!-- 나만의 할 일 추가 입력창 -->
+        <form class="add-task-row" onsubmit="handleAddCustomTask(event)">
+          <input type="text" id="custom-task-input" class="input-clean" placeholder="추가 복습·할 일 입력 (예: 2강 백지복습)" />
+          <button type="submit" class="btn-primary tap-scale">추가</button>
+        </form>
+      </div>
+
+      <!-- 일일 학습 메모 & 오답 요약 카드 -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <h3 style="font-size:14px; font-weight:800;">📝 오늘의 핵심 메모 · 오답 기록</h3>
+          <span style="font-size:11px; color:var(--text-tertiary);">자동 저장</span>
+        </div>
+        <textarea id="day-memo-input" class="memo-area" placeholder="헷갈린 왕 업적, 사료 키워드, 틀린 문제 번호를 적어두세요." oninput="handleDayMemoInput(this.value)"></textarea>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         [TAB 2] 전체 달력 & 66일 로드맵 (Calendar View)
+         ===================================================================== -->
+    <section id="view-calendar" class="view-section">
+      <!-- 단계 필터 -->
+      <div class="filter-chips" id="cal-stage-filters">
+        <button class="chip-btn active tap-scale" data-filter="all" onclick="setCalendarFilter('all')">전체 66일</button>
+        <button class="chip-btn tap-scale" data-filter="1" onclick="setCalendarFilter('1')">1단계 개념40강</button>
+        <button class="chip-btn tap-scale" data-filter="2" onclick="setCalendarFilter('2')">2단계 7일의기적</button>
+        <button class="chip-btn tap-scale" data-filter="3" onclick="setCalendarFilter('3')">3단계 기출500제</button>
+        <button class="chip-btn tap-scale" data-filter="4" onclick="setCalendarFilter('4')">4단계 파이널</button>
+      </div>
+
+      <!-- 범례 -->
+      <div class="card" style="padding:12px 16px; display:flex; align-items:center; justify-content:space-between; font-size:11px; color:var(--text-secondary);">
+        <span style="display:flex; align-items:center; gap:5px;"><i style="width:10px;height:10px;border-radius:3px;background:var(--accent-green-soft);border:1px solid var(--accent-green);display:inline-block;"></i>완료</span>
+        <span style="display:flex; align-items:center; gap:5px;"><i style="width:10px;height:10px;border-radius:3px;background:var(--accent-blue-soft);border:1px solid var(--accent-blue);display:inline-block;"></i>진행중</span>
+        <span>날짜를 누르면 해당 일자로 이동</span>
+      </div>
+
+      <!-- 3개월 달력 컨테이너 (2026.12 / 2027.01 / 2027.02) -->
+      <div id="calendars-wrapper"></div>
+    </section>
+
+    <!-- =====================================================================
+         [TAB 3] 통계 · 약점 단권화 노트 (Stats & Weakness Notebook)
+         ===================================================================== -->
+    <section id="view-stats" class="view-section">
+      <!-- 전체 진행률 & 연속 달성 카드 -->
+      <div class="card">
+        <div class="stats-hero">
+          <div class="ring-wrap">
+            <svg width="92" height="92" viewBox="0 0 92 92" style="transform:rotate(-90deg)">
+              <circle cx="46" cy="46" r="38" fill="none" stroke="var(--bg-pill)" stroke-width="9"/>
+              <circle id="total-ring-circle" cx="46" cy="46" r="38" fill="none" stroke="var(--accent-blue)" stroke-width="9"
+                stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76"
+                style="transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);" />
+            </svg>
+            <div class="ring-center">
+              <span style="font-size:18px; font-weight:800;" id="stat-total-pct">0%</span>
+              <span style="font-size:10px; color:var(--text-tertiary); font-weight:700;">전체 달성</span>
+            </div>
+          </div>
+
+          <div style="flex:1;">
+            <div style="font-size:12px; font-weight:700; color:var(--accent-blue); margin-bottom:2px;">한능검 심화 1급 로드맵</div>
+            <div style="font-size:18px; font-weight:800; margin-bottom:8px;" id="stat-days-done">0일 / 66일 완료</div>
+            <div style="display:flex; gap:12px; font-size:12px; color:var(--text-secondary);">
+              <span>🔥 연속 <strong style="color:var(--text-primary);" id="stat-streak">0일</strong></span>
+              <span>✅ 완료 <strong style="color:var(--text-primary);" id="stat-tasks-done">0개</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 단계별 달성 현황 카드 -->
+      <div class="card">
+        <h3 style="font-size:15px; font-weight:800; margin-bottom:14px;">📊 커리큘럼 단계별 진행도</h3>
+        <div id="stage-stats-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+      </div>
+
+      <!-- 약점 단권화 노트 (시대별 태그 + 모아서 보기) -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <h3 style="font-size:15px; font-weight:800;">📒 약점 단권화 노트</h3>
+          <span style="font-size:11px; font-weight:700; color:var(--accent-blue);" id="notebook-count">0개</span>
+        </div>
+
+        <!-- 시대 태그 선택 -->
+        <div class="era-pills" id="era-selector">
+          <button type="button" class="chip-btn active tap-scale" data-era="선사/삼국" onclick="selectEra('선사/삼국')">선사/삼국</button>
+          <button type="button" class="chip-btn tap-scale" data-era="고려" onclick="selectEra('고려')">고려</button>
+          <button type="button" class="chip-btn tap-scale" data-era="조선전기" onclick="selectEra('조선전기')">조선전기</button>
+          <button type="button" class="chip-btn tap-scale" data-era="조선후기" onclick="selectEra('조선후기')">조선후기</button>
+          <button type="button" class="chip-btn tap-scale" data-era="개항기" onclick="selectEra('개항기')">개항기</button>
+          <button type="button" class="chip-btn tap-scale" data-era="일제강점기" onclick="selectEra('일제강점기')">일제강점기</button>
+          <button type="button" class="chip-btn tap-scale" data-era="현대사" onclick="selectEra('현대사')">현대사</button>
+        </div>
+
+        <form onsubmit="handleAddWeaknessNote(event)" style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="weakness-input" class="input-clean" placeholder="헷갈리는 선지·왕·사건 단권화 추가..." />
+          <button type="submit" class="btn-primary tap-scale">저장</button>
+        </form>
+
+        <!-- 시대별 필터링 탭 -->
+        <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; border-bottom:1px solid var(--border-subtle);" id="era-filter-bar">
+          <button class="chip-btn active" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('ALL', this)">전체</button>
+          <button class="chip-btn" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('선사/삼국', this)">선사/삼국</button>
+          <button class="chip-btn" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('고려', this)">고려</button>
+          <button class="chip-btn" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('조선전기', this)">조선전기</button>
+          <button class="chip-btn" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('조선후기', this)">조선후기</button>
+          <button class="chip-btn" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('개항기', this)">개항기</button>
+          <button class="chip-btn" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('일제강점기', this)">일제강점기</button>
+          <button class="chip-btn" style="padding:4px 9px; font-size:11px;" onclick="setEraFilter('현대사', this)">현대사</button>
+        </div>
+
+        <div id="weakness-notes-list"></div>
+      </div>
+
+      <!-- 데이터 백업 및 초기화 -->
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <button class="chip-btn tap-scale" style="flex:1;" onclick="exportBackup()">JSON 백업 복사</button>
+        <button class="chip-btn tap-scale" style="flex:1;" onclick="openModal('restore-modal')">백업 복원</button>
+        <button class="chip-btn tap-scale" style="color:var(--accent-red);" onclick="openModal('reset-modal')">초기화</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- =========================================================================
+     모달 시트들 (iOS Action Sheet 스타일)
+     ========================================================================= -->
+<!-- 2. 백업 복원 모달 -->
+<div class="modal-backdrop" id="restore-modal" onclick="if(event.target===this) closeModal('restore-modal')">
+  <div class="modal-sheet">
+    <h3 style="font-size:17px; font-weight:800; margin-bottom:8px;">백업 데이터 복원</h3>
+    <p style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">복사해둔 JSON 백업 텍스트를 붙여넣으세요.</p>
+    <textarea id="restore-textarea" class="memo-area" style="height:100px; margin-bottom:12px;" placeholder='{"checked":...}'></textarea>
+    <div style="display:flex; gap:8px;">
+      <button class="chip-btn" style="flex:1; height:42px;" onclick="closeModal('restore-modal')">취소</button>
+      <button class="btn-primary" style="flex:1; height:42px;" onclick="importBackup()">복원 적용</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 초기화 확인 모달 -->
+<div class="modal-backdrop" id="reset-modal" onclick="if(event.target===this) closeModal('reset-modal')">
+  <div class="modal-sheet">
+    <h3 style="font-size:17px; font-weight:800; margin-bottom:8px;">모든 학습 기록을 초기화할까요?</h3>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">체크리스트 완료 기록과 단권화 노트가 모두 삭제됩니다.</p>
+    <div style="display:flex; gap:8px;">
+      <button class="chip-btn" style="flex:1; height:42px;" onclick="closeModal('reset-modal')">취소</button>
+      <button class="btn-primary" style="flex:1; height:42px; background:var(--accent-red);" onclick="resetAllData()">초기화 실행</button>
+    </div>
+  </div>
+</div>
+
+<!-- 토스트 알림 -->
+<div class="toast-pill" id="toast-pill">저장되었습니다</div>
+
+<script>
+  // ===========================================================================
+  // 1. 66일 전체 커리큘럼 데이터 (2026-12-10 ~ 2027-02-13)
+  // ===========================================================================
+  const PLAN_DATA = [
+    // [1단계: 개념 40강 + 별 채우기 (12/10 ~ 1/05, 27일간)]
+    { date: "2026-12-10", stage: 1, title: "1~2강 수강 (OT · 선사시대)", items: [
+      { cat: "개념강의", text: "1강 수강 (우리는 왜 역사를 공부하는가)" },
+      { cat: "개념강의", text: "2강 수강 (구석기·신석기·청동기·철기 시대)" },
+      { cat: "별채우기", text: "선사시대 유물·유적 비교표 및 별 채우기" }
+    ]},
+    { date: "2026-12-11", stage: 1, title: "3강 수강 (여러 나라의 성장)", items: [
+      { cat: "개념강의", text: "3강 수강 (고조선·부여·고구려·옥저·동예·삼한)" },
+      { cat: "별채우기", text: "2~3강 별 채우기 및 제천행사 구분 암기" }
+    ]},
+    { date: "2026-12-12", stage: 1, title: "4~5강 수강 (삼국의 성립과 발전)", items: [
+      { cat: "개념강의", text: "4강 수강 (삼국 초기~4세기 백제 전성기)" },
+      { cat: "개념강의", text: "5강 수강 (5세기 고구려·6세기 신라 전성기)" },
+      { cat: "별채우기", text: "4~5강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-13", stage: 1, title: "6~7강 수강 + 1주차 누적 복습", items: [
+      { cat: "개념강의", text: "6강 수강 (가야 연맹과 삼국의 대외 항쟁)" },
+      { cat: "개념강의", text: "7강 수강 (삼국의 경제·사회·문화)" },
+      { cat: "오답/실전", text: "1주차(1~7강) 판서 및 별 채우기 누적 복습" }
+    ]},
+    { date: "2026-12-14", stage: 1, title: "8강 수강 (남북국 시대 - 통일신라)", items: [
+      { cat: "개념강의", text: "8강 수강 (삼국 통일과 신라 중대·하대)" },
+      { cat: "별채우기", text: "8강 별 채우기 및 왕별 업적 정리" }
+    ]},
+    { date: "2026-12-15", stage: 1, title: "9강 수강 (남북국 시대 - 발해·문화)", items: [
+      { cat: "개념강의", text: "9강 수강 (발해의 건국·발전과 남북국 문화)" },
+      { cat: "별채우기", text: "9강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-16", stage: 1, title: "10강 수강 (고려의 성립과 통치 체제)", items: [
+      { cat: "개념강의", text: "10강 수강 (태조~성종 통치 체제 정비)" },
+      { cat: "별채우기", text: "10강 별 채우기 및 중앙·지방 제도 정리" }
+    ]},
+    { date: "2026-12-17", stage: 1, title: "11강 수강 (문벌 귀족과 무신 정권)", items: [
+      { cat: "개념강의", text: "11강 수강 (이자겸의 난·묘청·무신 정변)" },
+      { cat: "별채우기", text: "11강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-18", stage: 1, title: "12강 수강 (대몽 항쟁과 원 간섭기)", items: [
+      { cat: "개념강의", text: "12강 수강 (대몽 항쟁·원 간섭기·공민왕 개혁)" },
+      { cat: "별채우기", text: "12강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-19", stage: 1, title: "13~14강 수강 (고려 경제·사회·문화)", items: [
+      { cat: "개념강의", text: "13강 수강 (고려의 경제와 사회 모습)" },
+      { cat: "개념강의", text: "14강 수강 (고려의 불교·유학·인쇄술·청자)" },
+      { cat: "별채우기", text: "13~14강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-20", stage: 1, title: "15~16강 수강 + 2주차 누적 복습", items: [
+      { cat: "개념강의", text: "15강 수강 (조선 건국과 태조~세종 기틀 마련)" },
+      { cat: "개념강의", text: "16강 수강 (세조~성종 통치 체제 완성)" },
+      { cat: "오답/실전", text: "2주차(8~16강) 누적 복습" }
+    ]},
+    { date: "2026-12-21", stage: 1, title: "17강 수강 (사림 성장과 붕당 정치)", items: [
+      { cat: "개념강의", text: "17강 수강 (4대 사화와 서원·향약·붕당 형성)" },
+      { cat: "별채우기", text: "17강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-22", stage: 1, title: "18강 수강 (왜란과 호란)", items: [
+      { cat: "개념강의", text: "18강 수강 (임진왜란·의병 활동 및 병자호란)" },
+      { cat: "별채우기", text: "18강 별 채우기 및 주요 전투 순서 암기" }
+    ]},
+    { date: "2026-12-23", stage: 1, title: "19강 수강 (조선 전기 경제·사회·문화)", items: [
+      { cat: "개념강의", text: "19강 수강 (과전법~직전법, 신분제, 민족 문화)" },
+      { cat: "별채우기", text: "19강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-24", stage: 1, title: "20강 수강 (붕당 변질과 영·정조 탕평)", items: [
+      { cat: "개념강의", text: "20강 수강 (환국 정치와 영조·정조의 탕평책)" },
+      { cat: "별채우기", text: "20강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-25", stage: 1, title: "21강 수강 (세도 정치와 농민 봉기)", items: [
+      { cat: "개념강의", text: "21강 수강 (세도 정치, 홍경래의 난, 임술 농민 봉기)" },
+      { cat: "별채우기", text: "21강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-26", stage: 1, title: "22~23강 수강 (조선 후기 경제·실학·문화)", items: [
+      { cat: "개념강의", text: "22강 수강 (수취 체제 개편·상품 화폐 경제)" },
+      { cat: "개념강의", text: "23강 수강 (실학의 발달과 서민 문화의 유행)" },
+      { cat: "별채우기", text: "22~23강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-27", stage: 1, title: "24~25강 수강 + 3주차 누적 복습", items: [
+      { cat: "개념강의", text: "24강 수강 (흥선대원군 개혁과 통상 수교 거부)" },
+      { cat: "개념강의", text: "25강 수강 (강화도 조약과 개화 정책 추진)" },
+      { cat: "오답/실전", text: "3주차(17~25강) 누적 복습" }
+    ]},
+    { date: "2026-12-28", stage: 1, title: "26강 수강 (임오군란·갑신정변·동학)", items: [
+      { cat: "개념강의", text: "26강 수강 (임오군란·갑신정변·동학 농민 운동)" },
+      { cat: "별채우기", text: "26강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-29", stage: 1, title: "27강 수강 (갑오개혁·독립협회·대한제국)", items: [
+      { cat: "개념강의", text: "27강 수강 (갑오·을미개혁, 독립협회, 광무개혁)" },
+      { cat: "별채우기", text: "27강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-30", stage: 1, title: "28강 수강 (항일 의병과 애국 계몽 운동)", items: [
+      { cat: "개념강의", text: "28강 수강 (을미·을사·정미의병 및 애국 계몽 단체)" },
+      { cat: "별채우기", text: "28강 별 채우기 완료" }
+    ]},
+    { date: "2026-12-31", stage: 1, title: "29강 수강 (개항 이후 경제·사회·문화)", items: [
+      { cat: "개념강의", text: "29강 수강 (열강의 경제 침탈과 근대 문물 수용)" },
+      { cat: "별채우기", text: "29강 별 채우기 완료" }
+    ]},
+    { date: "2027-01-01", stage: 1, title: "30강 수강 (일제의 식민 통치 변화)", items: [
+      { cat: "개념강의", text: "30강 수강 (1910~40년대 일제 통치·수탈 방식)" },
+      { cat: "별채우기", text: "30강 별 채우기 완료" }
+    ]},
+    { date: "2027-01-02", stage: 1, title: "31~32강 수강 (3·1 운동과 임시 정부)", items: [
+      { cat: "개념강의", text: "31강 수강 (3·1 운동의 배경·전개·의의)" },
+      { cat: "개념강의", text: "32강 수강 (대한민국 임시 정부의 수립과 활동)" },
+      { cat: "별채우기", text: "31~32강 별 채우기 완료" }
+    ]},
+    { date: "2027-01-03", stage: 1, title: "33~34강 수강 + 4주차 누적 복습", items: [
+      { cat: "개념강의", text: "33강 수강 (1920년대 국내 실력 양성·사회 운동)" },
+      { cat: "개념강의", text: "34강 수강 (1920년대 만주 무장 독립 투쟁)" },
+      { cat: "오답/실전", text: "4주차(26~34강) 누적 복습" }
+    ]},
+    { date: "2027-01-04", stage: 1, title: "35~36강 수강 (의열 투쟁·민족 유일당)", items: [
+      { cat: "개념강의", text: "35강 수강 (의열단·한인 애국단 활동)" },
+      { cat: "개념강의", text: "36강 수강 (신간회 등 민족 유일당 운동)" },
+      { cat: "별채우기", text: "35~36강 별 채우기 완료" }
+    ]},
+    { date: "2027-01-05", stage: 1, title: "37~40강 수강 (일제 말기~현대사 완강!)", items: [
+      { cat: "개념강의", text: "37~38강 수강 (1930~40년대 무장 투쟁·건국 준비)" },
+      { cat: "개념강의", text: "39~40강 수강 (광복~현대사 민주화·통일 노력)" },
+      { cat: "별채우기", text: "개념 40강 완강 및 별 채우기 100% 완료!" }
+    ]},
+
+    // [2단계: 7일의 기적 심화 압축 복습 (1/06 ~ 1/12, 7일간)]
+    { date: "2027-01-06", stage: 2, title: "7일의 기적 Day 1 (선사 ~ 남북국)", items: [
+      { cat: "7일의기적", text: "7일의 기적 Day 1 정독 및 핵심 키워드 정리" },
+      { cat: "별채우기", text: "선사~남북국 사료·문화재 빈칸 테스트" }
+    ]},
+    { date: "2027-01-07", stage: 2, title: "7일의 기적 Day 2 (고려 시대 전체)", items: [
+      { cat: "7일의기적", text: "7일의 기적 Day 2 정독 및 왕별 업적 정리" },
+      { cat: "별채우기", text: "고려 대외 관계·문화유산 빈칸 테스트" }
+    ]},
+    { date: "2027-01-08", stage: 2, title: "7일의 기적 Day 3 (조선 전기 전체)", items: [
+      { cat: "7일의기적", text: "7일의 기적 Day 3 정독 및 통치 체제 정리" },
+      { cat: "별채우기", text: "사림·양난 핵심 흐름 빈칸 테스트" }
+    ]},
+    { date: "2027-01-09", stage: 2, title: "7일의 기적 Day 4 (조선 후기 전체)", items: [
+      { cat: "7일의기적", text: "7일의 기적 Day 4 정독 및 탕평·세도 정치 정리" },
+      { cat: "별채우기", text: "수취 제도·실학자 업적 비교 테스트" }
+    ]},
+    { date: "2027-01-10", stage: 2, title: "7일의 기적 Day 5 (흥선대원군 ~ 대한제국)", items: [
+      { cat: "7일의기적", text: "7일의 기적 Day 5 정독 및 조약·개혁 연표 고정" },
+      { cat: "별채우기", text: "1876~1910 국권 피탈 과정 빈칸 테스트" }
+    ]},
+    { date: "2027-01-11", stage: 2, title: "7일의 기적 Day 6 (일제강점기 전체)", items: [
+      { cat: "7일의기적", text: "7일의 기적 Day 6 정독 및 시기별 통치 구분" },
+      { cat: "별채우기", text: "국내외 독립운동 단체 비교표 암기" }
+    ]},
+    { date: "2027-01-12", stage: 2, title: "7일의 기적 Day 7 + 원서 접수 시작!", items: [
+      { cat: "원서접수", text: "제82회 원서 접수 시작 10:00 — historyexam.go.kr 에서 접수" },
+      { cat: "7일의기적", text: "7일의 기적 Day 7 정독 (광복~현대사 전체)" },
+      { cat: "별채우기", text: "정부별 주요 사건·통일 노력 정리 및 완독!" }
+    ]},
+
+    // [3단계: 기출 500제 심화 1회독 (1/13 ~ 2/01, 20일간)]
+    { date: "2027-01-13", stage: 3, title: "기출 500제 [1 ~ 25번] 풀이", items: [
+      { cat: "기출500제", text: "1~25번 문제 풀이 + 5지선다 모두 시대/인물 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-14", stage: 3, title: "기출 500제 [26 ~ 50번] 풀이", items: [
+      { cat: "기출500제", text: "26~50번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "전날(1~25번) 오답 복습 및 단권화 추가" }
+    ]},
+    { date: "2027-01-15", stage: 3, title: "기출 500제 [51 ~ 75번] 풀이", items: [
+      { cat: "기출500제", text: "51~75번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-16", stage: 3, title: "기출 500제 [76 ~ 100번] 풀이", items: [
+      { cat: "기출500제", text: "76~100번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "100번 돌파 점검 및 단권화 노트 정리" }
+    ]},
+    { date: "2027-01-17", stage: 3, title: "기출 500제 [101 ~ 125번] + 오답 재풀이", items: [
+      { cat: "기출500제", text: "101~125번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "1~125번 구간 틀린 문제만 다시 풀기" }
+    ]},
+    { date: "2027-01-18", stage: 3, title: "기출 500제 [126 ~ 150번] 풀이", items: [
+      { cat: "기출500제", text: "126~150번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-19", stage: 3, title: "기출 500제 [151 ~ 175번] 풀이", items: [
+      { cat: "원서접수", text: "원서 접수 마감 17:00 — 접수·결제 완료 여부 확인" },
+      { cat: "기출500제", text: "151~175번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-20", stage: 3, title: "기출 500제 [176 ~ 200번] 풀이", items: [
+      { cat: "기출500제", text: "176~200번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-21", stage: 3, title: "기출 500제 [201 ~ 225번] 풀이", items: [
+      { cat: "기출500제", text: "201~225번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-22", stage: 3, title: "기출 500제 [226 ~ 250번] (절반 돌파!)", items: [
+      { cat: "기출500제", text: "226~250번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "기출 500제 250번(절반) 도달 및 취약 단원 체크" }
+    ]},
+    { date: "2027-01-23", stage: 3, title: "기출 500제 [251 ~ 275번] 풀이", items: [
+      { cat: "기출500제", text: "251~275번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-24", stage: 3, title: "기출 500제 [276 ~ 300번] + 오답 재풀이", items: [
+      { cat: "기출500제", text: "276~300번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "126~300번 구간 틀린 문제만 다시 풀기" }
+    ]},
+    { date: "2027-01-25", stage: 3, title: "기출 500제 [301 ~ 325번] 풀이", items: [
+      { cat: "기출500제", text: "301~325번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-26", stage: 3, title: "기출 500제 [326 ~ 350번] 풀이", items: [
+      { cat: "원서접수", text: "취소 좌석 접수 시작 10:00 (원하는 고사장을 놓쳤을 때)" },
+      { cat: "기출500제", text: "326~350번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-27", stage: 3, title: "기출 500제 [351 ~ 375번] 풀이", items: [
+      { cat: "기출500제", text: "351~375번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-28", stage: 3, title: "기출 500제 [376 ~ 400번] 풀이", items: [
+      { cat: "기출500제", text: "376~400번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "400번 돌파 및 근현대사 연표 단권화 보강" }
+    ]},
+    { date: "2027-01-29", stage: 3, title: "기출 500제 [401 ~ 425번] 풀이", items: [
+      { cat: "기출500제", text: "401~425번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-30", stage: 3, title: "기출 500제 [426 ~ 450번] 풀이", items: [
+      { cat: "기출500제", text: "426~450번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-01-31", stage: 3, title: "기출 500제 [451 ~ 475번] 풀이", items: [
+      { cat: "기출500제", text: "451~475번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "헷갈린 선지 약점 단권화 노트에 기록" }
+    ]},
+    { date: "2027-02-01", stage: 3, title: "기출 500제 [476 ~ 500번] (1회독 완주!)", items: [
+      { cat: "기출500제", text: "476~500번 문제 풀이 + 5지선다 분석" },
+      { cat: "오답/실전", text: "기출 500제 전 문항 1회독 완료!" }
+    ]},
+
+    // [4단계: 오답 회독 + 실전 모의고사 + D-Day 마무리 (2/02 ~ 2/13, 12일간)]
+    { date: "2027-02-02", stage: 4, title: "기출 500제 오답 2회독 (1~250번 구간)", items: [
+      { cat: "오답/실전", text: "1~250번 중 틀렸던 문제·별표 문제 2회독" },
+      { cat: "오답/실전", text: "또 틀린 문항 빨간펜 표시 및 단권화 추가" }
+    ]},
+    { date: "2027-02-03", stage: 4, title: "기출 500제 오답 2회독 (251~500번 구간)", items: [
+      { cat: "오답/실전", text: "251~500번 중 틀렸던 문제·별표 문제 2회독" },
+      { cat: "오답/실전", text: "또 틀린 문항 빨간펜 표시 및 단권화 추가" }
+    ]},
+    { date: "2027-02-04", stage: 4, title: "최신 기출 1회분 실전 모의고사 (70분)", items: [
+      { cat: "오답/실전", text: "실제 시험 시간(70분) 맞춰 OMR 마킹 연습" },
+      { cat: "오답/실전", text: "채점 후 오답 선지 약점 단권화 노트 정리" }
+    ]},
+    { date: "2027-02-05", stage: 4, title: "최신 기출 1회분 실전 모의고사 (70분)", items: [
+      { cat: "오답/실전", text: "70분 타이머 실전 모의고사 2회차 풀이" },
+      { cat: "오답/실전", text: "점수 확인(목표 80점+) 및 취약 시대 보완" }
+    ]},
+    { date: "2027-02-06", stage: 4, title: "D-7 · 약점 단권화 노트 전 범위 1회독", items: [
+      { cat: "오답/실전", text: "약점 단권화 노트 전 범위 1회독 정독" },
+      { cat: "별채우기", text: "헷갈리는 왕 업적·조약·단체 최종 암기" }
+    ]},
+    { date: "2027-02-07", stage: 4, title: "D-6 · 최신 기출 1회분 실전 + 지역사·문화재", items: [
+      { cat: "오답/실전", text: "70분 타이머 실전 모의고사 3회차 풀이" },
+      { cat: "별채우기", text: "유네스코 세계유산 및 지역사 출제 포인트 점검" }
+    ]},
+    { date: "2027-02-08", stage: 4, title: "D-5 · 기출 500제 오답만 3회독", items: [
+      { cat: "오답/실전", text: "2회독에서도 또 틀린 고난도·함정 문항만 3회독" },
+      { cat: "오답/실전", text: "선지 함정 패턴 최종 점검" }
+    ]},
+    { date: "2027-02-09", stage: 4, title: "D-4 · 단권화 노트 + 별 채우기 빠른 회독", items: [
+      { cat: "오답/실전", text: "약점 단권화 노트 빠른 속도로 전체 회독" },
+      { cat: "별채우기", text: "별 채우기 교재 빈칸 눈으로 스캔하며 최종 확인" }
+    ]},
+    { date: "2027-02-10", stage: 4, title: "D-3 · 근현대사 연표·헌법·통일 선언 총정리", items: [
+      { cat: "7일의기적", text: "일제강점기 무장 투쟁 연표 및 단체 구분 복습" },
+      { cat: "7일의기적", text: "대한민국 헌법 개정사 및 7·4~10·4 통일 선언 암기" }
+    ]},
+    { date: "2027-02-11", stage: 4, title: "D-2 · 시험장용 1~2장 요약 + 준비물 챙기기", items: [
+      { cat: "오답/실전", text: "시험장 가져갈 핵심 요약 1~2장 압축 정리" },
+      { cat: "오답/실전", text: "수험표 출력, 신분증, 컴퓨터용 사인펜·수정테이프 준비" }
+    ]},
+    { date: "2027-02-12", stage: 4, title: "D-1 · 큰별쌤 전야제 LIVE 시청 + 일찍 취침", items: [
+      { cat: "오답/실전", text: "약점 단권화 노트 가볍게 1회독 마무리" },
+      { cat: "개념강의", text: "큰별쌤 한능검 전야제 LIVE 방송 시청 및 컨디션 조절" }
+    ]},
+    { date: "2027-02-13", stage: 4, title: "D-DAY · 한능검 심화 시험 응시 & 가답안 채점!", items: [
+      { cat: "오답/실전", text: "시험장 입실 및 70분 동안 침착하게 문제 풀이" },
+      { cat: "오답/실전", text: "시험 직후 큰별쌤 가답안 LIVE로 1급 합격 확인!" }
+    ]}
+  ];
+
+  const STAGE_META = {
+    1: { name: "1단계 · 개념 40강", badgeClass: "badge-1", color: "#3182F6" },
+    2: { name: "2단계 · 7일의 기적", badgeClass: "badge-2", color: "#00B87C" },
+    3: { name: "3단계 · 기출 500제", badgeClass: "badge-3", color: "#F59E0B" },
+    4: { name: "4단계 · 파이널/실전", badgeClass: "badge-4", color: "#F04452" }
+  };
+
+  // ===========================================================================
+  // 2. 상태 관리 — 항목·날짜마다 따로 저장 (localStorage)
+  // ===========================================================================
+  const KEY = {
+    chk: (k) => `chk:${k}`,
+    task: (d) => `task:${d}`,
+    memo: (d) => `memo:${d}`,
+    notes: "weaknotes",
+    theme: "theme"
+  };
+
+  let appState = {
+    checked: {},     // 체크된 항목 key 모음 (메모리 미러)
+    weakNotes: [],   // [{ id, era, text, date }]
+    theme: "light"
+  };
+
+  let selectedDate = "2026-12-10";
+  let calFilter = "all";
+  let selectedEra = "선사/삼국";
+  let filterEra = "ALL";
+
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function getCustomTasks(dateStr) {
+    const list = readJSON(KEY.task(dateStr), []);
+    return Array.isArray(list) ? list : [];
+  }
+
+  function setCustomTasks(dateStr, list) {
+    if (list.length) localStorage.setItem(KEY.task(dateStr), JSON.stringify(list));
+    else localStorage.removeItem(KEY.task(dateStr));
+  }
+
+  function getMemo(dateStr) {
+    return localStorage.getItem(KEY.memo(dateStr)) || "";
+  }
+
+  function setMemo(dateStr, val) {
+    if (val) localStorage.setItem(KEY.memo(dateStr), val);
+    else localStorage.removeItem(KEY.memo(dateStr));
+  }
+
+  function setChecked(key, on) {
+    if (on) {
+      localStorage.setItem(KEY.chk(key), "1");
+      appState.checked[key] = true;
+    } else {
+      localStorage.removeItem(KEY.chk(key));
+      delete appState.checked[key];
+    }
+  }
+
+  function loadAppState() {
+    appState.checked = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("chk:")) appState.checked[k.slice(4)] = true;
+    }
+    const notes = readJSON(KEY.notes, []);
+    appState.weakNotes = Array.isArray(notes) ? notes : [];
+    appState.theme = localStorage.getItem(KEY.theme) === "dark" ? "dark" : "light";
+
+    // 오늘 날짜가 66일 범위 안에 있으면 자동 포커스
+    const todayStr = getLocalISODate();
+    if (todayStr >= "2026-12-10" && todayStr <= "2027-02-13") {
+      selectedDate = todayStr;
+    }
+    applyTheme(appState.theme);
+  }
+
+  // ===========================================================================
+  // 3. 유틸리티 함수
+  // ===========================================================================
+  function getLocalISODate() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function formatKoreanDate(isoStr) {
+    const [y, m, d] = isoStr.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dows = ["일", "월", "화", "수", "목", "금", "토"];
+    return `${y}년 ${m}월 ${d}일 ${dows[dt.getDay()]}요일`;
+  }
+
+  function getDayItems(dateStr) {
+    const base = PLAN_DATA.find((p) => p.date === dateStr);
+    const baseItems = base ? base.items.map((it, idx) => ({ key: `${dateStr}_${idx}`, cat: it.cat, text: it.text, custom: false })) : [];
+    const customs = getCustomTasks(dateStr).map((it) => ({
+      key: `${dateStr}_c_${it.id}`,
+      cat: "추가할일",
+      text: it.text,
+      custom: true,
+      customId: it.id
+    }));
+    return [...baseItems, ...customs];
+  }
+
+  function getDayStatus(dateStr) {
+    const items = getDayItems(dateStr);
+    if (items.length === 0) return { total: 0, done: 0, pct: 0, isComplete: false };
+    const done = items.filter((it) => !!appState.checked[it.key]).length;
+    const pct = Math.round((done / items.length) * 100);
+    return { total: items.length, done, pct, isComplete: done === items.length };
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast-pill");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+  }
+
+  // ===========================================================================
+  // 4. 테마 & 탭 전환
+  // ===========================================================================
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("meta-theme-color").setAttribute("content", theme === "dark" ? "#101012" : "#F2F4F7");
+  }
+
+  function toggleTheme() {
+    appState.theme = appState.theme === "dark" ? "light" : "dark";
+    applyTheme(appState.theme);
+    localStorage.setItem(KEY.theme, appState.theme);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".view-section").forEach((sec) => sec.classList.remove("active"));
+    document.getElementById(`view-${tabName}`).classList.add("active");
+
+    document.querySelectorAll(".seg-item").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+
+    document.getElementById("main-scroll").scrollTop = 0;
+
+    if (tabName === "calendar") renderCalendars();
+    if (tabName === "stats") renderStatsView();
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add("open");
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  // ===========================================================================
+  // 5. [TAB 1] 오늘 학습 렌더링 & 인터랙션
+  // ===========================================================================
+  function updateHeaderDDay() {
+    const exam = new Date("2027-02-13T00:00:00");
+    const today = new Date(`${getLocalISODate()}T00:00:00`);
+    const diff = Math.ceil((exam - today) / 86400000);
+    const chip = document.getElementById("header-dday");
+    chip.textContent = diff > 0 ? `D-${diff}` : diff === 0 ? "D-DAY" : `D+${Math.abs(diff)}`;
+  }
+
+  function renderDateStrip() {
+    const strip = document.getElementById("date-strip");
+    const dows = ["일", "월", "화", "수", "목", "금", "토"];
+
+    strip.innerHTML = PLAN_DATA.map((day) => {
+      const [y, m, d] = day.date.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const st = getDayStatus(day.date);
+      const isActive = day.date === selectedDate;
+      const statusCls = st.isComplete ? "is-complete" : st.done > 0 ? "has-progress" : "";
+
+      return `
+        <button type="button" id="pill-${day.date}" onclick="selectDate('${day.date}')"
+          class="date-pill tap-scale ${statusCls} ${isActive ? "active" : ""}">
+          <span class="dow">${m}/${d}</span>
+          <span class="dom">${dows[dt.getDay()]}</span>
+          <span class="dot"></span>
+        </button>
+      `;
+    }).join("");
+
+    requestAnimationFrame(() => {
+      const activePill = document.getElementById(`pill-${selectedDate}`);
+      if (activePill) {
+        activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
+  }
+
+  function selectDate(dateStr) {
+    selectedDate = dateStr;
+    renderDateStrip();
+    renderSelectedDayCard();
+  }
+
+  function jumpToToday() {
+    const todayStr = getLocalISODate();
+    const target = (todayStr >= "2026-12-10" && todayStr <= "2027-02-13") ? todayStr : "2026-12-10";
+    switchTab("today");
+    selectDate(target);
+    showToast(`${target.slice(5).replace("-", "/")} 일정으로 이동`);
+  }
+
+  function renderSelectedDayCard() {
+    const dayIdx = PLAN_DATA.findIndex((p) => p.date === selectedDate);
+    const dayObj = PLAN_DATA[dayIdx];
+    if (!dayObj) return;
+
+    const meta = STAGE_META[dayObj.stage];
+    const badgeEl = document.getElementById("day-stage-badge");
+    badgeEl.className = `badge ${meta.badgeClass}`;
+    badgeEl.textContent = meta.name;
+
+    document.getElementById("day-counter-label").textContent = `DAY ${dayIdx + 1} / 66`;
+    document.getElementById("day-title").textContent = dayObj.title;
+    document.getElementById("day-date-full").textContent = formatKoreanDate(dayObj.date);
+
+    const items = getDayItems(selectedDate);
+    const status = getDayStatus(selectedDate);
+
+    document.getElementById("day-progress-text").textContent = `${status.pct}% (${status.done}/${status.total})`;
+    const barEl = document.getElementById("day-progress-bar");
+    barEl.style.width = `${status.pct}%`;
+    barEl.classList.toggle("done", status.isComplete);
+
+    const allBtn = document.getElementById("day-all-btn");
+    allBtn.textContent = status.isComplete ? "✓ 완료됨" : "전체 완료";
+    allBtn.style.background = status.isComplete ? "var(--accent-green-soft)" : "var(--bg-pill)";
+    allBtn.style.color = status.isComplete ? "var(--accent-green)" : "var(--text-secondary)";
+
+    const listEl = document.getElementById("day-tasks-list");
+    listEl.innerHTML = items.map((it) => {
+      const isChecked = !!appState.checked[it.key];
+      return `
+        <div class="task-item ${isChecked ? "checked" : ""}" onclick="toggleTaskItem('${it.key}')">
+          <div class="checkbox-box">
+            ${isChecked ? '<svg width="13" height="13" fill="none" stroke="#FFFFFF" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ""}
+          </div>
+          <div class="task-text">
+            <span class="cat-tag" style="margin-right:6px;">${it.cat}</span>
+            <span>${escapeHTML(it.text)}</span>
+          </div>
+          ${it.custom ? `<button type="button" onclick="event.stopPropagation(); deleteCustomTask('${selectedDate}', '${it.customId}')" style="border:none;background:none;color:var(--text-tertiary);font-size:14px;padding:2px 6px;cursor:pointer;">✕</button>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("day-memo-input").value = getMemo(selectedDate);
+  }
+
+  function toggleTaskItem(key) {
+    setChecked(key, !appState.checked[key]);
+    renderSelectedDayCard();
+    // 상단 날짜 피커 점 상태만 즉시 업데이트 (스크롤 튀는 현상 방지)
+    const pill = document.getElementById(`pill-${selectedDate}`);
+    if (pill) {
+      const st = getDayStatus(selectedDate);
+      pill.classList.toggle("is-complete", st.isComplete);
+      pill.classList.toggle("has-progress", !st.isComplete && st.done > 0);
+    }
+  }
+
+  function toggleAllCurrentDay() {
+    const items = getDayItems(selectedDate);
+    const st = getDayStatus(selectedDate);
+    const nextVal = !st.isComplete;
+    items.forEach((it) => {
+      setChecked(it.key, nextVal);
+    });
+    renderSelectedDayCard();
+    renderDateStrip();
+  }
+
+  function handleAddCustomTask(e) {
+    e.preventDefault();
+    const input = document.getElementById("custom-task-input");
+    const val = input.value.trim();
+    if (!val) return;
+    const list = getCustomTasks(selectedDate);
+    list.push({ id: Date.now().toString(36), text: val });
+    setCustomTasks(selectedDate, list);
+    input.value = "";
+    renderSelectedDayCard();
+    showToast("할 일이 추가되었습니다");
+  }
+
+  function deleteCustomTask(dateStr, id) {
+    setCustomTasks(dateStr, getCustomTasks(dateStr).filter((it) => it.id !== id));
+    setChecked(`${dateStr}_c_${id}`, false);
+    renderSelectedDayCard();
+  }
+
+  function handleDayMemoInput(val) {
+    setMemo(selectedDate, val);
+  }
+
+  // ===========================================================================
+  // 6. [TAB 2] 전체 달력 뷰 렌더링
+  // ===========================================================================
+  function setCalendarFilter(filterVal) {
+    calFilter = filterVal;
+    document.querySelectorAll("#cal-stage-filters .chip-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.filter === filterVal);
+    });
+    renderCalendars();
+  }
+
+  function renderCalendars() {
+    const months = [
+      { year: 2026, month: 12, label: "2026년 12월 · 개념 학습 스타트" },
+      { year: 2027, month: 1,  label: "2027년 1월 · 완강 · 7일의 기적 · 기출 500제" },
+      { year: 2027, month: 2,  label: "2027년 2월 · 파이널 · 2/13 시험 D-Day" }
+    ];
+
+    const planMap = {};
+    PLAN_DATA.forEach((p) => { planMap[p.date] = p; });
+
+    const wrapper = document.getElementById("calendars-wrapper");
+    wrapper.innerHTML = months.map((mObj) => {
+      const firstDow = new Date(mObj.year, mObj.month - 1, 1).getDay();
+      const daysInMonth = new Date(mObj.year, mObj.month, 0).getDate();
+
+      let cellsHtml = ["일", "월", "화", "수", "목", "금", "토"]
+        .map((d) => `<div class="cal-dow">${d}</div>`).join("");
+
+      for (let i = 0; i < firstDow; i++) {
+        cellsHtml += `<div></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${mObj.year}-${String(mObj.month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const plan = planMap[iso];
+
+        if (!plan) {
+          cellsHtml += `<div class="cal-cell out-plan"><span>${d}</span></div>`;
+          continue;
+        }
+
+        const st = getDayStatus(iso);
+        const stageColor = STAGE_META[plan.stage].color;
+        const isMatchFilter = calFilter === "all" || String(plan.stage) === calFilter;
+        const stateCls = st.isComplete ? "done-all" : st.done > 0 ? "done-part" : "";
+        const selectedCls = iso === selectedDate ? "is-selected" : "";
+        const dimCls = isMatchFilter ? "" : "dimmed";
+
+        cellsHtml += `
+          <div class="cal-cell in-plan tap-scale ${stateCls} ${selectedCls} ${dimCls}" onclick="jumpFromCalendar('${iso}')">
+            <span>${d}</span>
+            <span class="cal-stage-bar" style="background:${stageColor};"></span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card">
+          <div style="font-size:15px; font-weight:800; margin-bottom:12px;">${mObj.label}</div>
+          <div class="cal-grid">${cellsHtml}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function jumpFromCalendar(iso) {
+    selectedDate = iso;
+    switchTab("today");
+    selectDate(iso);
+  }
+
+  // ===========================================================================
+  // 7. [TAB 3] 통계 & 약점 단권화 노트
+  // ===========================================================================
+  function renderStatsView() {
+    let totalDaysDone = 0;
+    let totalItems = 0;
+    let totalItemsDone = 0;
+
+    // 연속 달성일 계산
+    let streak = 0;
+    let maxStreak = 0;
+
+    PLAN_DATA.forEach((day) => {
+      const st = getDayStatus(day.date);
+      totalItems += st.total;
+      totalItemsDone += st.done;
+      if (st.isComplete) {
+        totalDaysDone++;
+        streak++;
+        if (streak > maxStreak) maxStreak = streak;
+      } else {
+        streak = 0;
+      }
+    });
+
+    const overallPct = totalItems === 0 ? 0 : Math.round((totalItemsDone / totalItems) * 100);
+    document.getElementById("stat-total-pct").textContent = `${overallPct}%`;
+    document.getElementById("stat-days-done").textContent = `${totalDaysDone}일 / 66일 완료`;
+    document.getElementById("stat-streak").textContent = `${maxStreak}일`;
+    document.getElementById("stat-tasks-done").textContent = `${totalItemsDone}개`;
+
+    const circumference = 238.76;
+    const offset = circumference - (overallPct / 100) * circumference;
+    document.getElementById("total-ring-circle").style.strokeDashoffset = offset;
+
+    // 단계별 통계 바
+    const stageListEl = document.getElementById("stage-stats-list");
+    stageListEl.innerHTML = [1, 2, 3, 4].map((stNum) => {
+      const days = PLAN_DATA.filter((p) => p.stage === stNum);
+      let sTotal = 0, sDone = 0;
+      days.forEach((d) => {
+        const st = getDayStatus(d.date);
+        sTotal += st.total;
+        sDone += st.done;
+      });
+      const pct = sTotal === 0 ? 0 : Math.round((sDone / sTotal) * 100);
+      const meta = STAGE_META[stNum];
+
+      return `
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:5px;">
+            <span>${meta.name}</span>
+            <span style="color:${meta.color};">${pct}% (${sDone}/${sTotal})</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%; background:${meta.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    renderWeaknessNotes();
+  }
+
+  function selectEra(era) {
+    selectedEra = era;
+    document.querySelectorAll("#era-selector .chip-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.era === era);
+    });
+  }
+
+  function setEraFilter(era, btnEl) {
+    filterEra = era;
+    document.querySelectorAll("#era-filter-bar .chip-btn").forEach((b) => b.classList.remove("active"));
+    btnEl.classList.add("active");
+    renderWeaknessNotes();
+  }
+
+  function handleAddWeaknessNote(e) {
+    e.preventDefault();
+    const input = document.getElementById("weakness-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    appState.weakNotes.unshift({
+      id: Date.now(),
+      era: selectedEra,
+      text,
+      date: getLocalISODate().slice(5).replace("-", "/")
+    });
+    input.value = "";
+    localStorage.setItem(KEY.notes, JSON.stringify(appState.weakNotes));
+    renderWeaknessNotes();
+    showToast("단권화 노트에 추가되었습니다");
+  }
+
+  function deleteWeaknessNote(id) {
+    appState.weakNotes = appState.weakNotes.filter((n) => n.id !== id);
+    localStorage.setItem(KEY.notes, JSON.stringify(appState.weakNotes));
+    renderWeaknessNotes();
+  }
+
+  function renderWeaknessNotes() {
+    const listEl = document.getElementById("weakness-notes-list");
+    const filtered = filterEra === "ALL"
+      ? appState.weakNotes
+      : appState.weakNotes.filter((n) => n.era === filterEra);
+
+    document.getElementById("notebook-count").textContent = `${appState.weakNotes.length}개 기록됨`;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<p style="text-align:center; font-size:12px; color:var(--text-tertiary); padding:20px 0;">아직 등록된 약점 노트가 없습니다.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((note) => `
+      <div class="note-card-item">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <span class="badge badge-1">${escapeHTML(note.era)}</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:11px; color:var(--text-tertiary);">${note.date}</span>
+            <button type="button" onclick="deleteWeaknessNote(${note.id})" style="border:none;background:none;color:var(--text-tertiary);font-size:13px;cursor:pointer;">✕</button>
+          </div>
+        </div>
+        <div style="font-size:13px; line-height:1.5; color:var(--text-primary);">${escapeHTML(note.text)}</div>
+      </div>
+    `).join("");
+  }
+
+  // ===========================================================================
+  // 8. 백업 · 복원 · 초기화
+  // ===========================================================================
+  function exportBackup() {
+    const data = { checked: {}, customTasks: {}, memos: {}, weakNotes: appState.weakNotes, theme: appState.theme };
+    Object.keys(appState.checked).forEach((k) => { data.checked[k] = true; });
+    PLAN_DATA.forEach((p) => {
+      const tasks = getCustomTasks(p.date);
+      if (tasks.length) data.customTasks[p.date] = tasks.map((t) => t.text);
+      const memo = getMemo(p.date);
+      if (memo) data.memos[p.date] = memo;
+    });
+    const jsonStr = JSON.stringify(data);
+    const temp = document.createElement("textarea");
+    temp.value = jsonStr;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+    showToast("백업 데이터가 클립보드에 복사되었습니다");
+  }
+
+  function clearAllValues() {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith("chk:") || k.startsWith("task:") || k.startsWith("memo:") || k === KEY.notes)) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  }
+
+  function importBackup() {
+    try {
+      const raw = document.getElementById("restore-textarea").value.trim();
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") throw new Error("Invalid");
+      clearAllValues();
+      Object.entries(parsed.checked || {}).forEach(([k, v]) => { if (v) localStorage.setItem(KEY.chk(k), "1"); });
+      Object.entries(parsed.customTasks || {}).forEach(([d, list]) => {
+        setCustomTasks(d, (list || []).map((t, i) => (typeof t === "string" ? { id: `b${i}`, text: t } : t)));
+      });
+      Object.entries(parsed.memos || {}).forEach(([d, m]) => setMemo(d, m));
+      localStorage.setItem(KEY.notes, JSON.stringify(parsed.weakNotes || []));
+      if (parsed.theme) localStorage.setItem(KEY.theme, parsed.theme);
+      loadAppState();
+      closeModal("restore-modal");
+      renderAll();
+      showToast("백업 복원이 완료되었습니다");
+    } catch (e) {
+      showToast("올바른 JSON 형식이 아닙니다");
+    }
+  }
+
+  function resetAllData() {
+    clearAllValues();
+    appState = { checked: {}, weakNotes: [], theme: appState.theme };
+    closeModal("reset-modal");
+    renderAll();
+    showToast("모든 기록이 초기화되었습니다");
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAll() {
+    updateHeaderDDay();
+    renderDateStrip();
+    renderSelectedDayCard();
+    renderCalendars();
+    renderStatsView();
+  }
+
+  // 앱 즉시 부팅
+  document.addEventListener("DOMContentLoaded", () => {
+    loadAppState();
+    renderAll();
+  });
+</script>
+</body>
+</html>
