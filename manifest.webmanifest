@@ -1,26 +1,17 @@
 {
-  "name": "한능검 66일 합격 플래너",
-  "short_name": "한능검",
-  "description": "제82회 한국사능력검정시험 심화 66일 플래너",
-  "start_url": "./index.html",
+  "name": "겨울방학 계획",
+  "short_name": "겨울방학 계획",
+  "description": "겨울방학 학습 플래너 · 한능검 50 · 국어 30 · 영어 20",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F2F4F7",
-  "theme_color": "#0E2A4E",
+  "background_color": "#0A0F0D",
+  "theme_color": "#0A0F0D",
   "lang": "ko",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
