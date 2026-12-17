@@ -3416,6 +3416,7 @@ function setTab(tab) {
     if (b) b.className = (t === tab ? 'on' : '');
   });
   applyTabArt(tab);
+  if (tab === 'today') renderTimeBrief();   /* 시간 탭에서 바꾼 시간표·순공 요약을 다시 맞춘다 */
   if (tab === 'time') renderTime();
   if (tab === 'cal') renderCal();
   if (tab === 'stats') renderStats();
