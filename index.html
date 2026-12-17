@@ -1146,7 +1146,8 @@ const CONFIG = {
      시간 칸·타이머는 일요일에도 그대로 쓸 수 있습니다. */
   plan: {
     restDows: [0],            /* 정규 진도를 비우는 요일 (0=일요일) */
-    deadline: '2027-02-13'    /* 이 날까지 모든 교재 단원 완주 (한능검 시험일) */
+    deadline: '2027-02-12',   /* 이 날까지 모든 교재 단원 완주 (시험 전날) */
+    tailFrom: '2027-02-14'    /* 시험 다음 날부터는 자유 복습 한 줄 */
   },
 
   /* 하루 집공부 시간 배분 — 50 : 30 : 20 (합계 180분 = 3시간) */
@@ -1638,22 +1639,21 @@ function buildBook(plan, b) {
       if (span.length) placePhase(plan, b, ph, span);
     });
   }
-  /* 시험일 뒤 남은 방학 — 자유 복습 (일요일은 그대로 비움) */
-  if (!b.noTail) {
-    let d = addD(deadline, 1), g = 0;
-    while (d <= CONFIG.app.end && g++ < 400) {
-      const dow = dowOf(d);
-      if (!isRestDow(dow) && (!b.dows || !b.dows.length || b.dows.indexOf(dow) >= 0)) {
-        pushItem(plan, d, { book: b.id, tag: '자율', text: '오답·약점 복습 (자유)' });
-      }
-      d = addD(d, 1);
-    }
-  }
 }
 
 function buildPlan() {
   const plan = {};
   CONFIG.books.forEach(function (b) { buildBook(plan, b); });
+  /* 시험 뒤 남은 방학 — 교재별로 나누지 않고 하루 한 줄 자유 복습 (일요일은 비움) */
+  if (CONFIG.plan.tailFrom) {
+    let d = CONFIG.plan.tailFrom, g = 0;
+    while (d <= CONFIG.app.end && g++ < 400) {
+      if (!isRestDay(d)) {
+        pushItem(plan, d, { book: 'tail', tag: '자율', text: '시험 후 · 오답 노트 정리 / 약점 복습 (자유)' });
+      }
+      d = addD(d, 1);
+    }
+  }
   /* 항목 키: 날짜_교재_번호 — 기존 플래너와 같은 규칙이라 예전 체크 기록이 그대로 이어집니다 */
   Object.keys(plan).forEach(function (d) {
     const counters = {};
@@ -1808,7 +1808,7 @@ function renderToday() {
   const rest = isRestDay(d);
   const st = statusOf(d);
   el('day-title').textContent = fmtDate(d);
-  const left = diffD(today(), CONFIG.exam.date);
+  const left = diffD(d, CONFIG.exam.date);   /* 고른 날짜 기준 D-day (시험일 다음 날은 D+) */
   const ddayTxt = CONFIG.exam.label + ' ' + (left >= 0 ? 'D-' + left : 'D+' + (-left));
   el('day-sub').textContent = rest
     ? '정규 진도 휴식일 · ' + ddayTxt + ' · 시간 칸은 자유'
@@ -1848,7 +1848,7 @@ function renderToday() {
 
   /* 과목별 블록 — 일요일은 비우고, 대신 '휴식일 + 밀린 것 보충' 카드를 보여 준다 */
   const list = dayList(d);
-  let h = rest ? renderRestDay(d) : '';
+  let h = rest ? renderRestDay(d) : (d === CONFIG.exam.date ? renderExamDay(d) : '');
   CONFIG.subjects.forEach(function (s) {
     h += renderSubjectBlock(s, list, d);
   });
@@ -1967,6 +1967,19 @@ function renderRestDay(d) {
       '</div>';
   }
   return h;
+}
+
+/* ---------- 시험 당일 ---------- */
+function renderExamDay(d) {
+  return '<div class="card restday">' +
+    '<div class="rdtop"><span class="rdico">🎯</span><div>' +
+      '<b class="rdttl">오늘은 ' + esc(CONFIG.exam.label) + ' 시험일</b>' +
+      '<div class="sub">진도는 어제(' + esc(mdOf(CONFIG.plan.deadline)) + ')까지 다 끝냈어요. 오늘은 70분 집중 → 가답안 채점 → 틀린 문항만 단권화 노트에.</div>' +
+    '</div></div>' +
+    '<div class="rdchips">' +
+      '<span class="chip red">수험표 · 신분증 챙기기</span>' +
+      '<span class="chip gold">⏱ 시간 칸 · 타이머는 그대로</span>' +
+    '</div></div>';
 }
 
 /* ---------- 2순위 · 시간 요약 (목표 시각 · 시간표 진행) ---------- */
