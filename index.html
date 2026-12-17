@@ -1134,7 +1134,7 @@ const CONFIG = {
   /* 앱 기본 정보 */
   app: {
     title: '겨울방학 계획',
-    start: '2026-12-12',          /* 계획 시작일 (기존 플래너 기록 호환을 위해 12/12 유지) */
+    start: '2026-12-17',          /* 계획 시작일 — 오늘(12/17)이 1일차 (기록 키는 '날짜_교재_번호'라 그대로 호환) */
     end:   '2027-02-28',          /* 방학 마지막 날 */
     defaultTab: 'today'
   },
@@ -1201,7 +1201,7 @@ const CONFIG = {
      ------------------------------------------------------------------ */
   books: [
     { id:'history', subject:'history', kind:'history', emoji:'📕', name:'한능검 40강 + 기출', short:'한능검',
-      start:'2026-12-13', presetDone:2, totalLec:40,
+      start:'2026-12-17', presetDone:2, totalLec:40,
       groups:[
         { label:'개념 강의', days:24, unitsKey:'historyConcept', lec:true,
           review:'오늘 강의 판서 정리 + 별 채우기' },
@@ -1212,27 +1212,27 @@ const CONFIG = {
       ] },
 
     { id:'lit', subject:'korean', kind:'passes', emoji:'📖', name:'자이스토리 문학 독해 3', short:'문학 독해',
-      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-12', dows:null,
+      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-17', dows:null,
       passes:[ {label:'1회독', days:23}, {label:'2회독(오답)', days:23},
                {label:'3회독(실전)', days:23}, {label:'최종 점검', days:10} ] },
 
     { id:'vocab', subject:'korean', kind:'passes', emoji:'🔤', name:'자이스토리 어휘 2', short:'어휘',
-      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-12', dows:null,
+      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-17', dows:null,
       passes:[ {label:'1회독', days:21}, {label:'2회독(틀린 어휘)', days:21},
                {label:'3회독(문맥 확인)', days:21}, {label:'4회독(최종)', days:16} ] },
 
     /* 영어 = 문법 · 단어 · 독해 3파트 (집공부 비중 20% → 하루 부담 가볍게) */
     { id:'eng_gram', subject:'english', kind:'passes', emoji:'✏️', name:'영어 문법',
-      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-15', dows:[2,5], /* 화·금 */
+      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-17', dows:[2,5], /* 화·금 */
       passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:35} ] },
 
     { id:'eng_word', subject:'english', kind:'passes', emoji:'🔠', name:'영어 단어',
-      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-15', dows:null, /* 매일 짧게 */
+      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-17', dows:null, /* 매일 30개 */
       passes:[ {label:'1회독', days:20}, {label:'2회독', days:20},
                {label:'3회독', days:20}, {label:'4회독(최종)', days:16} ] },
 
     { id:'eng_read', subject:'english', kind:'passes', emoji:'📄', name:'영어 독해',
-      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-16', dows:[3,6], /* 수·토 */
+      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-17', dows:[3,6], /* 수·토 */
       passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:35} ] }
   ]
 };
@@ -1368,12 +1368,12 @@ const CURRICULUM = {
     '문장 전환 + 서술형 영작'
   ],
 
-  /* 영어 ② 단어 — 하루 10개씩 20세트 */
+  /* 영어 ② 단어 — 하루 30개씩 13세트(1~390) · 4회독 */
   engWord: (function () {
     const out = [];
-    for (let i = 0; i < 20; i++) {
-      const a = i * 10 + 1, b = a + 9;
-      out.push('단어 ' + (a < 10 ? '0' : '') + a + '~' + b + ' (뜻+예문)');
+    for (let i = 0; i < 13; i++) {
+      const a = i * 30 + 1, b = a + 29;
+      out.push('단어 ' + a + '~' + b + ' (뜻+예문)');
     }
     return out;
   })(),
@@ -1950,24 +1950,29 @@ function renderRestDay(d) {
   let h = '<div class="card restday">' +
     '<div class="rdtop"><span class="rdico">🌤</span><div>' +
       '<b class="rdttl">오늘은 ' + esc(restDowLabel()) + ' · 정규 진도 휴식일</b>' +
-      '<div class="sub">한능검·국어·영어 정규 진도는 월~토로 다시 나눠 담았어요. 오늘은 푹 쉬어도 되고, 밀린 게 있으면 아래에서 골라 채워도 돼요.</div>' +
+      '<div class="sub">오늘 정규 진도는 <b>0개</b> — 한능검·국어·영어 모두 월~토로 다시 나눠 담았어요. 푹 쉬세요.</div>' +
     '</div></div>' +
     '<div class="rdchips">' +
       '<span class="chip blue">📕 한능검 50 · 📖 국어 30 · 🔤 영어 20</span>' +
       '<span class="chip gold">⏱ 시간 칸 · 타이머는 오늘도 그대로</span>' +
     '</div></div>';
+  /* 밀린 것 보충은 '선택' — 일요일 화면에 진도처럼 보이지 않게 접어 둔다 */
   if (missed.length) {
     h += '<div class="card"><div class="ghd"><b>🧺 밀린 것 보충 (선택)</b>' +
       '<span class="cnt">' + missed.length + '개</span></div>' +
-      '<div class="sub" style="margin:0 0 6px">지난 6일 안에 못 끝낸 항목이에요. 눌러서 채워도 되고 그냥 넘겨도 돼요.</div>' +
-      missed.slice(0, 6).map(function (m) {
-        return '<div class="missrow"><span class="md">' + esc(mdOf(m.d)) + '</span>' + itemRow(m.it) + '</div>';
-      }).join('') +
-      (missed.length > 6 ? '<div class="sub" style="margin-top:6px">…외 ' + (missed.length - 6) + '개</div>' : '') +
+      '<div class="sub" style="margin:0">오늘 할 일이 아니라, 지난 6일에 못 끝낸 항목이에요. 보고 싶을 때만 펼쳐서 골라 채우면 돼요.</div>' +
+      '<button class="btn tap" style="width:100%;margin-top:8px" onclick="toggleRestMiss()">' +
+        (state.restMissOpen ? '접기' : '지난 6일 못 끝낸 항목 ' + missed.length + '개 보기') + '</button>' +
+      (state.restMissOpen
+        ? missed.map(function (m) {
+            return '<div class="missrow"><span class="md">' + esc(mdOf(m.d)) + '</span>' + itemRow(m.it) + '</div>';
+          }).join('')
+        : '') +
       '</div>';
   }
   return h;
 }
+function toggleRestMiss() { state.restMissOpen = !state.restMissOpen; renderToday(); }
 
 /* ---------- 시험 당일 ---------- */
 function renderExamDay(d) {
@@ -2459,7 +2464,7 @@ const BKIND = {
 /* 기본 겨울방학 템플릿 [시작, 끝, 내용, 종류] — 목표 시각(한능검 17:00 · 국어 19:00 · 영어 20:30)에 맞춤 */
 const SCHED_TEMPLATE = [
   ['07:30', '08:10', '기상·아침', 'rest'],
-  ['08:10', '08:50', '영어 단어 20개', 'english'],
+  ['08:10', '08:50', '영어 단어 30개', 'english'],
   ['08:50', '09:00', '정리·이동', 'move'],
   ['09:00', '10:30', '한능검 개념 강의 2강', 'history'],
   ['10:30', '10:50', '휴식 (폰은 다른 방)', 'rest'],
