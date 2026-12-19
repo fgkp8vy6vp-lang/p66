@@ -20,6 +20,9 @@
   - 고칠 곳: ① CONFIG(설정) ② CURRICULUM(교재 단원 목록). 그 아래는 화면 코드입니다.
   - 탭: 오늘 · 시간(순공 타이머 + 고정 시간표) · 달력 · 진도 · 가이드
   - 시간 기록도 같은 백업 JSON 에 들어갑니다(study:·blocks·bchk: 키).
+  - v6 (노베에서 인서울): 집중도(상/중/하) · 순공 기준(평일 3h·주말 5h) ·
+    당일 백지복습/누적복습 · 둠스데이 퀘스트 XP · 오늘의 보상 · 습관 점검표 20 · 환경 체크.
+    새 키: focus:·bfocus:·rev:·lec:·reward:·env:·habits (모두 같은 백업 JSON 에 포함)
   ============================================================================
 -->
 <style>
@@ -224,7 +227,7 @@ input,select,textarea{font-size:16px}
 .srow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .srow .nm{font-size:11.5px;font-weight:800;width:86px;flex-shrink:0;letter-spacing:-.3px}
 .srow .bar{flex:1}
-.srow .pc{font-size:10.5px;font-weight:800;color:var(--txt3);width:40px;text-align:right}
+.srow .pc{font-size:10.5px;font-weight:800;color:var(--txt3);min-width:40px;width:auto;flex:0 0 auto;white-space:nowrap;text-align:right}
 .wks{display:flex;align-items:flex-end;gap:5px;height:62px;margin-top:10px}
 .wks div{flex:1;background:var(--pill);border-radius:5px 5px 3px 3px;position:relative;min-height:4px}
 .wks div i{position:absolute;left:0;right:0;bottom:0;border-radius:5px 5px 3px 3px;background:var(--blue)}
@@ -757,6 +760,117 @@ html .pill.rest:not(.on) .dom{color:var(--txt2)}
 html[data-theme=dark] .cell.rest{background:rgba(255,255,255,.015);box-shadow:none}
 html[data-theme=dark] .cell.rest.sel{outline:2px solid var(--accent1,#E9B45B);outline-offset:-2px}
 
+/* ==========================================================================
+   V6 — 노베에서 인서울: 순공·집중도 · 백지/누적복습 · 퀘스트 XP · 오늘의 보상 · 습관 20 · 환경
+   ========================================================================== */
+/* 둠스데이 퀘스트 · 보상 카드 */
+.quest{position:relative;overflow:hidden;padding:12px 14px}
+.quest .qhd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.quest .qhd b{font-size:13px;font-weight:900;letter-spacing:-.3px}
+.qhd .cnt{margin-left:auto;font-size:10.5px;font-weight:900;color:var(--txt2);white-space:nowrap}
+.quest .qhd .cnt{color:var(--gold)}
+.quest .qbar{height:10px;margin:7px 0 5px;border-radius:99px}
+.quest .qbar i{background:linear-gradient(90deg,#4BE3A6 0%,#E9B45B 60%,#FF7A59 100%);
+  box-shadow:0 0 10px rgba(233,180,91,.35)}
+.quest.pulse .qbar i{animation:qpulse .52s ease}
+@keyframes qpulse{0%{filter:brightness(2.2);transform:scaleY(1.25)}100%{filter:brightness(1);transform:scaleY(1)}}
+.qdiv{height:1px;background:var(--line);margin:8px 0 6px}
+.rw-unlock{padding:10px 12px;border-radius:13px;margin-bottom:7px;font-size:12.5px;font-weight:900;
+  letter-spacing:-.3px;line-height:1.4;color:var(--txt);
+  background:linear-gradient(135deg,rgba(51,214,154,.30),rgba(239,182,92,.24));
+  border:1px solid rgba(239,182,92,.55);box-shadow:0 4px 14px rgba(51,214,154,.16)}
+.rw-lock{font-size:11px;font-weight:800;color:var(--txt2);margin-bottom:6px;line-height:1.45}
+.rw-lock b{color:var(--txt)}
+.rwbig{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:12px;background:var(--elev);
+  border:1px solid var(--line);margin-bottom:6px}
+.rwbig span{font-size:16px;line-height:1}
+.rwbig b{font-size:13px;font-weight:900;letter-spacing:-.3px;flex:1;min-width:0;word-break:keep-all}
+.rwchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
+.rwchips::-webkit-scrollbar{display:none}
+.rwchip{flex:0 0 auto;padding:7px 11px;border-radius:99px;border:1px solid var(--line);background:var(--elev);
+  color:var(--txt2);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.rwchip.on{background:linear-gradient(180deg,#F7D08A,#A9711A);color:#1B1305;border-color:transparent;
+  box-shadow:0 3px 10px rgba(233,180,91,.28)}
+.rwrow{display:flex;gap:6px}
+.rwrow .inp{padding:8px 10px}
+/* 환경 체크 */
+.envlines{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.envlines .envlb{font-size:14px;line-height:1;white-space:nowrap}
+.envlines .envbtn{font-size:10px;padding:7px 8px}
+.envchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.envbtn{padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--elev);
+  color:var(--txt2);font-size:11px;font-weight:800;cursor:pointer;line-height:1.3;text-align:left}
+.envbtn.on{background:linear-gradient(180deg,rgba(51,214,154,.32),rgba(51,214,154,.12));color:var(--txt);
+  border-color:rgba(51,214,154,.52);box-shadow:0 2px 10px rgba(51,214,154,.16)}
+.envitem{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:13px;background:var(--elev);
+  border:1px solid var(--line);margin-bottom:7px;cursor:pointer}
+.envitem:last-child{margin-bottom:0}
+.envitem .eico{font-size:18px;line-height:1;flex:0 0 auto}
+.envitem .etx{flex:1;min-width:0}
+.envitem .etx b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.2px}
+.envitem .etx small{display:block;font-size:10px;color:var(--txt3);font-weight:700;margin-top:2px;line-height:1.45}
+.envsw{flex:0 0 auto;font-size:10px;font-weight:900;color:var(--txt3);padding:4px 8px;border-radius:99px;background:var(--pill)}
+.envitem.on{border-color:rgba(51,214,154,.52);background:linear-gradient(180deg,rgba(51,214,154,.24),rgba(51,214,154,.07))}
+.envitem.on .envsw{background:rgba(51,214,154,.34);color:var(--txt)}
+/* 집중도 버튼 */
+.focusrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 10px}
+.focusrow .flb{font-size:10.5px;font-weight:800;color:var(--txt3);margin-right:1px}
+.focbtn{min-width:36px;height:29px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  background:var(--elev);color:var(--txt2);font-size:11.5px;font-weight:900;cursor:pointer;line-height:1}
+.focbtn.sm{min-width:25px;height:23px;padding:0 5px;font-size:10px;border-radius:7px}
+.focbtn.on{color:#04211A;border-color:transparent}
+.focbtn.on.sang{background:linear-gradient(180deg,#63E9B7,#14885C);box-shadow:0 2px 8px rgba(51,214,154,.34)}
+.focbtn.on.jung{background:linear-gradient(180deg,#FAD79A,#D79C33);box-shadow:0 2px 8px rgba(239,182,92,.30)}
+.focbtn.on.ha{background:linear-gradient(180deg,#FF9A90,#C6292C);color:#fff;box-shadow:0 2px 8px rgba(255,106,95,.30)}
+html[data-theme=light] .focbtn.on{color:#fff}
+.bfoc{display:flex;align-items:center;gap:4px;margin-top:4px}
+.bfoc .blb{font-size:9px;font-weight:800;color:var(--txt3);margin-right:1px}
+/* 아웃풋(백지·누적복습) */
+.revrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.revrow .rlb{flex:0 0 100%;font-size:10px;font-weight:800;color:var(--txt3);margin-bottom:-1px}
+.revbtn{flex:1;min-height:38px;border-radius:11px;border:1px solid var(--line);background:var(--elev);
+  color:var(--txt2);font-size:11.5px;font-weight:800;cursor:pointer;padding:6px 4px;letter-spacing:-.3px;line-height:1.25}
+.revbtn.on{color:#04211A;border-color:transparent;background:linear-gradient(180deg,#63E9B7,#14885C);
+  box-shadow:0 4px 12px rgba(51,214,154,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+.revbtn.cum.on{background:linear-gradient(180deg,#FAD79A,#D79C33);box-shadow:0 4px 12px rgba(239,182,92,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+html[data-theme=light] .revbtn.on{color:#fff}
+/* 습관 점검표 20 */
+.habitmsg{font-size:11.5px;font-weight:800;color:var(--txt2);margin-bottom:7px;line-height:1.5}
+.habitmsg b{color:var(--txt)}
+.habitrow{padding:6px 3px}
+.habitrow .tx b{color:var(--txt3);margin-right:2px}
+/* 주간 순공 · 집중도 분석 */
+.wkg{display:flex;align-items:flex-end;gap:5px;height:92px;margin-top:6px}
+.wkgc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%;min-width:0}
+.wkgv{font-size:9px;font-weight:900;color:var(--txt2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.wkgb{width:100%;height:58px;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(255,255,255,.05);border-radius:6px 6px 3px 3px;padding:0 4px;border:1px solid transparent}
+html[data-theme=light] .wkgb{background:rgba(0,0,0,.04)}
+.wkgb i{display:block;width:100%;border-radius:5px 5px 2px 2px}
+.wkgl{font-size:9.5px;font-weight:900;color:var(--txt3)}
+.wkgg{font-size:8px;font-weight:800;color:var(--txt3);opacity:.75}
+.wkgc.sel .wkgl{color:var(--accent1)}
+.wkgc.sel .wkgb{border-color:var(--accent1);box-shadow:0 0 0 2px var(--glow)}
+.fdist{display:flex;gap:6px;margin-top:6px}
+.fdist > div{flex:1;text-align:center;border-radius:11px;padding:7px 2px;background:var(--elev);border:1px solid var(--line)}
+.fdist b{display:block;font-size:15px;font-weight:900}
+.fdist span{font-size:9.5px;font-weight:800;color:var(--txt3)}
+.fdist .fs-sang b{color:#63E9B7}
+.fdist .fs-jung b{color:#FAD79A}
+.fdist .fs-ha b{color:#FF9A90}
+.fbest{font-size:11.5px;font-weight:800;color:var(--txt2);line-height:1.55;margin-top:8px;
+  background:var(--goldSoft);border-radius:11px;padding:8px 10px;border:1px solid rgba(239,182,92,.22)}
+.fbest b{color:var(--txt)}
+/* XP 이펙트 */
+.fx-layer{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.fx-xp{position:fixed;left:50%;top:37%;transform:translate(-50%,0);padding:9px 17px;border-radius:99px;
+  background:linear-gradient(90deg,#F7D08A,#E2A93F);color:#1B1305;font-size:13px;font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 22px rgba(233,180,91,.5);animation:fxXp 1.1s ease-out forwards;white-space:nowrap}
+@keyframes fxXp{0%{opacity:0;transform:translate(-50%,14px) scale(.85)}16%{opacity:1;transform:translate(-50%,0) scale(1.06)}
+  70%{opacity:1;transform:translate(-50%,-16px) scale(1)}100%{opacity:0;transform:translate(-50%,-44px) scale(.96)}}
+.fx-em{position:absolute;top:-8%;font-size:20px;animation:fxFall 1.6s linear forwards;opacity:.95}
+@keyframes fxFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(108vh) rotate(320deg);opacity:.15}}
+
 </style>
 </head>
 <body>
@@ -795,6 +909,9 @@ html[data-theme=dark] .cell.rest.sel{outline:2px solid var(--accent1,#E9B45B);ou
     </div>
 
     <div class="strip" id="strip"></div>
+
+    <!-- v6 — 둠스데이 퀘스트(XP) · 오늘 끝내고 받을 보상 · 오늘의 환경 체크 -->
+    <div class="card quest" id="card-quest"></div>
 
     <!-- 1순위 · 끝내야 할 내용 -->
     <div class="prio p1" id="prio-1">
@@ -862,10 +979,11 @@ html[data-theme=dark] .cell.rest.sel{outline:2px solid var(--accent1,#E9B45B);ou
 
     <div class="card" id="t-timer"></div>
     <div class="card" id="t-summary"></div>
+    <div class="card" id="t-analysis"></div>
 
     <div class="card">
       <div class="ghd"><b>🗓 고정 시간표</b><span class="cnt" id="t-blk-cnt">0/0</span></div>
-      <div class="sub" style="margin:0 0 4px">서울대쌍둥이 방식의 핵심 — <b>휴식·식사·학원·집공부</b> 시간대를 먼저 고정하고, 그 칸을 하나씩 지웁니다. 날짜를 바꾸면 그날 체크가 따로 저장돼요.</div>
+      <div class="sub" style="margin:0 0 4px">서울대쌍둥이 방식의 핵심 — <b>휴식·식사·학원·집공부</b> 시간대를 먼저 고정하고, 그 칸을 하나씩 지웁니다. 날짜를 바꾸면 그날 체크가 따로 저장돼요. 공부 칸은 <b>집중도(상·중·하)</b>도 한 번에 남길 수 있어요.</div>
       <div id="t-blocks"></div>
       <div class="addrow" style="margin-top:10px">
         <input type="time" id="blk-start" class="tin" style="flex:1;width:auto" value="09:00">
@@ -969,6 +1087,7 @@ html[data-theme=dark] .cell.rest.sel{outline:2px solid var(--accent1,#E9B45B);ou
     <div class="card">
       <div class="ghd"><b>⏱ 순공 시간</b><span class="cnt" id="st-study-cnt">누적</span></div>
       <div class="kpi" id="st-study"></div>
+      <div class="sub" id="st-focus" style="margin-top:9px"></div>
       <div class="sub" style="margin-top:8px">⏱ 시간 탭에서 저장한 측정 기록입니다. 과목별 실제 비중도 그쪽에서 볼 수 있어요.</div>
     </div>
 
@@ -996,6 +1115,22 @@ html[data-theme=dark] .cell.rest.sel{outline:2px solid var(--accent1,#E9B45B);ou
     </div>
 
     <div id="guide-cards"></div>
+
+    <!-- v6 — 공부 습관 점검표 20가지 (15개 이상 = 상위권 도전 가능) -->
+    <div class="card" id="card-habits">
+      <div class="ghd"><b>🧠 공부 습관 점검표 20가지</b><span class="cnt" id="habit-cnt">0/20</span></div>
+      <div class="habitmsg" id="habit-msg"></div>
+      <div class="bar" style="margin-bottom:7px"><i id="habit-bar" style="width:0%"></i></div>
+      <button class="btn ghost tap" style="width:100%;margin-bottom:5px" onclick="toggleHabitOpen()" id="habit-toggle">접기</button>
+      <div id="habit-list"></div>
+    </div>
+
+    <!-- v6 — 오늘의 환경 체크 -->
+    <div class="card" id="card-env">
+      <div class="ghd"><b>🏠 오늘의 환경 체크</b><span class="cnt" id="env-cnt">0/2 ON</span></div>
+      <div class="sub" style="margin:0 0 8px">환경이 의지를 만들어요. <b>폰은 가방이 아니라 다른 방에</b>, 도파민은 <b>쇼츠 → 롱폼 → 책 → 공부</b> 순서로 천천히 옮겨요.</div>
+      <div id="env-body"></div>
+    </div>
 
     <div class="card">
       <div class="ghd"><b>🔁 회독 색 규칙</b><span class="cnt">한 번 탭 = +1회</span></div>
@@ -1068,7 +1203,7 @@ html[data-theme=dark] .cell.rest.sel{outline:2px solid var(--accent1,#E9B45B);ou
 <div class="modal" id="m-reset" onclick="if(event.target===this)closeModal('m-reset')">
   <div class="sheet">
     <h3>모든 학습 기록을 지울까요?</h3>
-    <div class="hint">체크·회독·메모·마감 질문·오답 노트와 <b>측정한 순공 시간·시간표 체크</b>가 모두 지워집니다. 시간표 틀과 하루 목표는 그대로 남아요. 되돌릴 수 없으니 필요하면 먼저 백업하세요.</div>
+    <div class="hint">체크·회독·메모·마감 질문·오답 노트와 <b>측정한 순공·인강 시간, 시간표 체크, 집중도, 백지·누적복습, 보상·환경 기록, XP</b>가 모두 지워집니다. 시간표 틀과 <b>공부 습관 점검표</b>는 그대로 남아요. 되돌릴 수 없으니 필요하면 먼저 백업하세요.</div>
     <div style="display:flex;gap:7px">
       <button class="cbtn tap" onclick="closeModal('m-reset')">취소</button>
       <button class="btn danger tap" style="flex:1" onclick="resetAll()">초기화</button>
@@ -1103,6 +1238,8 @@ html[data-theme=dark] .cell.rest.sel{outline:2px solid var(--accent1,#E9B45B);ou
     </div>
   </div>
 </div>
+
+<div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
 
 <div class="toast" id="toast">저장되었습니다</div>
 
@@ -1152,6 +1289,21 @@ const CONFIG = {
 
   /* 하루 집공부 시간 배분 — 50 : 30 : 20 (합계 180분 = 3시간) */
   budget: { totalMinutes: 180 },
+
+  /* v6 · 순공 시간 기준 (인강·학원 시간 제외) — 평일 3시간(180분) / 주말 5시간(300분) */
+  studyGoal: { weekday: 180, weekend: 300 },
+
+  /* v6 · 오늘 끝내고 받을 보상 프리셋 (직접 입력도 가능) */
+  rewards: ['📱 웹툰 1편', '🎮 게임 1판', '📺 유튜브 20분', '🎬 좋아하는 영상 1편', '🍬 맛있는 간식', '😴 낮잠 30분'],
+
+  /* v6 · 공부 습관 점검표 20가지 — 15개 이상이면 상위권 도전 가능 */
+  habits: [
+    'SNS 삭제', '인간관계 축소', '공부 장소 확보', '절대적 공부량', '플래너 매일 씀',
+    '공부법 책 읽기', '어제의 나와 비교', '학원보다 독학 비중', '공부 재미 느끼기', '결과 집착 X',
+    '문제집 최소화(1권 5번)', '남에게 설명 가능', '어려운 수업 예습', '수업 집중', '당일 복습',
+    '고반복', '루틴 간소화', '수면 최소 7시간', '짜투리 시간 영단어', '몰입'
+  ],
+  habitPass: 15,
 
   /* 과목 — weight 는 비중(%), minutes 는 하루 목표 시간, target 은 목표 완료 시각(몇 시까지) */
   subjects: [
@@ -1459,9 +1611,16 @@ const Store = (function () {
    bchk:<날짜>                그날 체크한 시간표 칸 id 배열
    weaknotes                  약점·오답 노트 [{id,subject,text,date}]
    theme                      'light' | 'dark'
-   timer                      실행 중인 타이머(임시, 백업 제외)                */
-const KEY_PREFIX = ['chk:', 'task:', 'memo:', 'close:', 'time:', 'study:', 'bchk:'];
-const KEY_PLAIN = ['weaknotes', 'theme', 'blocks', 'studygoal'];
+   timer                      실행 중인 타이머(임시, 백업 제외)
+   lec:<날짜>                 인강·학원 시간(초, 순공 제외) {history,korean,english}
+   focus:<날짜>               과목별 집중도 {history:'상'|'중'|'하', ...}
+   bfocus:<날짜>              시간표 칸별 집중도 {blockId:'상'|'중'|'하'}
+   rev:<날짜>                 아웃풋 체크 {history:{b:1,c:1}, ...} (b=당일 백지복습, c=누적복습)
+   reward:<날짜>              오늘 끝내고 받을 보상 문장
+   env:<날짜>                 오늘의 환경 체크 {phone:1, dopamine:1}
+   habits                     공부 습관 점검표 20가지 체크 [1..20]                */
+const KEY_PREFIX = ['chk:', 'task:', 'memo:', 'close:', 'time:', 'study:', 'bchk:', 'lec:', 'focus:', 'bfocus:', 'rev:', 'reward:', 'env:'];
+const KEY_PLAIN = ['weaknotes', 'theme', 'blocks', 'studygoal', 'habits'];
 
 function isPlannerKey(k) {
   for (let i = 0; i < KEY_PREFIX.length; i++) if (k.indexOf(KEY_PREFIX[i]) === 0) return true;
@@ -1482,8 +1641,10 @@ const state = {
   statusCache: {},
   plan: {},
   tdate: '',          /* 시간 탭에서 보는 날짜 */
-  timer: { on: false, subject: 'history', mode: 'stop', preset: 25, startAt: 0, base: 0 },
-  editBlock: ''       /* 수정 중인 시간표 칸 id */
+  timer: { on: false, subject: 'history', mode: 'stop', preset: 25, startAt: 0, base: 0, lec: false },
+  editBlock: '',      /* 수정 중인 시간표 칸 id */
+  habitOpen: true,    /* 공부 습관 점검표 펼침 상태 */
+  rwCustomOpen: false /* 보상 직접 입력 칸 펼침 상태 */
 };
 
 /* ==========================================================================
@@ -1494,6 +1655,9 @@ function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + 
 function parseD(s) { const p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
 function addD(s, n) { const d = parseD(s); d.setDate(d.getDate() + n); return iso(d); }
 function dowOf(s) { return parseD(s).getDay(); }
+function isWeekend(d) { const w = dowOf(d); return w === 0 || w === 6; }
+/* v6 · 순공 기준 — 평일 3시간 · 주말 5시간 */
+function studyGoalFor(d) { return isWeekend(d) ? CONFIG.studyGoal.weekend : CONFIG.studyGoal.weekday; }
 function diffD(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
 function today() { return iso(new Date()); }
 function nowHM() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
@@ -1715,8 +1879,16 @@ function toggleDone(key) {
 }
 function cycleHatch(key) {
   const cur = state.checked[key] || 0;
+  const xp0 = xpTotal();
   setHatch(key, cur >= 5 ? 1 : cur + 1);
-  if ((state.checked[key] || 0) > 0) toast(state.checked[key] + '회독으로 표시했어요');
+  renderToday();
+  renderStrip();
+  const n = state.checked[key] || 0;
+  if (n > 0) {
+    toast(n + '회독으로 표시했어요');
+    const gain = xpTotal() - xp0;
+    if (gain > 0) fxXp(gain, n + '회독');
+  }
 }
 
 /* ==========================================================================
@@ -1883,6 +2055,7 @@ function renderToday() {
         '</div>';
   el('card-events').innerHTML = eh;
 
+  renderQuest();
   renderClose();
   renderMiniTimer();
   renderTimeBrief();
@@ -1912,6 +2085,15 @@ function renderSubjectBlock(s, list, d) {
   h += '<div class="bar" style="margin-bottom:9px"><i style="width:' + donePct + '%;background:var(--' +
        (s.color === 'blue' ? 'blue' : (s.color === 'violet' ? 'violet' : 'green')) + ')"></i></div>';
 
+  /* v6 · 집중도(상/중/하) 원터치 기록 */
+  const fo = focusRec(d);
+  h += '<div class="focusrow"><span class="flb">🎯 집중도</span>' +
+       ['상', '중', '하'].map(function (lv) {
+         return '<button class="focbtn ' + focusCls(lv) + (fo[s.id] === lv ? ' on' : '') +
+           '" onclick="toggleFocus(\'' + d + '\',\'' + s.id + '\',\'' + lv + '\')">' + lv + '</button>';
+       }).join('') +
+       '<span class="flb" style="margin-left:auto;font-weight:700">' + (fo[s.id] ? '이 날 ' + fo[s.id] : '한 번 눌러 기록') + '</span></div>';
+
   parts.forEach(function (b) {
     const pitems = items.filter(function (it) { return it.book === b.id; });
     if (!pitems.length) return;
@@ -1923,6 +2105,13 @@ function renderSubjectBlock(s, list, d) {
   /* 파트에 묶이지 않은 항목(직접 추가 + 과목 지정) */
   const loose = items.filter(function (it) { return it.book === 'custom'; });
   if (loose.length) h += '<div class="part">' + loose.map(itemRow).join('') + '</div>';
+
+  /* v6 · 노아 공부법 · 게임중독 역이용 4단계 — 당일 백지복습 / 누적복습 */
+  const rb = revHas(d, s.id, 'b'), rc = revHas(d, s.id, 'c');
+  h += '<div class="revrow"><span class="rlb">아웃풋 체크</span>' +
+       '<button class="revbtn' + (rb ? ' on' : '') + '" onclick="toggleReview(\'' + d + '\',\'' + s.id + '\',\'b\')">📝 당일 백지복습</button>' +
+       '<button class="revbtn cum' + (rc ? ' on' : '') + '" onclick="toggleReview(\'' + d + '\',\'' + s.id + '\',\'c\')">🔁 누적복습</button>' +
+       '</div>';
 
   h += '</div>';
   return h;
@@ -2014,14 +2203,18 @@ function renderTimeBrief() {
     const blocks = loadBlocks();
     const chk = blockChecks(d);
     const tot = studySum(studyRec(d));
-    const goal = studyGoalMin() * 60;
+    const goal = studyGoalFor(d) * 60;
     const pct = goal ? Math.min(100, Math.round(tot / goal * 100)) : 0;
+    const fo = focusRec(d);
+    const foTxt = CONFIG.subjects.filter(function (s) { return fo[s.id]; })
+      .map(function (s) { return s.name + ' ' + fo[s.id]; }).join(' · ');
     s2.innerHTML = '<div class="thd"><b>🗓 시간표 · 순공</b><span class="cnt">' +
       chk.length + '/' + blocks.length + '칸</span></div>' +
-      '<div class="bar" style="margin-bottom:7px"><i style="width:' + pct + '%;background:var(--green)"></i></div>' +
-      '<div class="sub">순공 <b>' + fmtMin(tot / 60) + '</b> / ' + fmtMin(goal / 60) +
+      '<div class="bar" style="margin-bottom:7px"><i style="width:' + pct + '%;background:' + (tot >= goal ? 'var(--green)' : 'var(--blue)') + '"></i></div>' +
+      '<div class="sub">순공 <b>' + fmtMin(tot / 60) + '</b> / 기준 ' + fmtMin(goal / 60) + ' (' + pct + '%)' +
       ' · 시간표 ' + chk.length + '/' + blocks.length + '칸 체크' +
-      (isRestDay(d) ? ' · ' + esc(restDowLabel()) + '에도 기록은 자유' : '') + '</div>';
+      (isRestDay(d) ? ' · ' + esc(restDowLabel()) + '에도 기록은 자유' : '') + '</div>' +
+      '<div class="sub" style="margin-top:4px">🎯 집중도: ' + (foTxt ? esc(foTxt) : '아직 기록 없음') + '</div>';
   }
 }
 
@@ -2077,13 +2270,23 @@ function lectureCount(bid) {
 
 function toggleRow(key) {
   const was = (state.checked[key] || 0) > 0;
+  const d = key.slice(0, 10);
+  const xp0 = xpTotal();
+  const unlock0 = rewardUnlocked(d);
   toggleDone(key);
   renderToday();
   renderStrip();
-  if (!was && (state.checked[key] || 0) > 0) {
-    const d = key.slice(0, 10);
-    const s = statusOf(d);
-    if (s.full && s.n > 1) toast('이 날 계획을 다 끝냈어요 🎉');
+  const now = (state.checked[key] || 0) > 0;
+  if (!was && now) {
+    const gain = xpTotal() - xp0;
+    if (gain > 0) fxXp(gain, '할 일 완료');
+    if (!unlock0 && rewardUnlocked(d)) {
+      toast('🎉 할 거 다 하고 놀자! 보상 해금!');
+      celebrate();
+    } else {
+      const s = statusOf(d);
+      if (s.full && s.n > 1) toast('이 날 계획을 다 끝냈어요 🎉');
+    }
   }
 }
 
@@ -2387,13 +2590,16 @@ function renderGuide() {
     : '가까운 일정이 없어요.';
 
   renderNotes();
+  renderHabits();
+  renderEnvGuide();
 
   el('app-info').innerHTML =
     '계획 ' + CONFIG.app.start + ' ~ ' + CONFIG.app.end + ' · 시험 ' + CONFIG.exam.date + '<br>' +
     '과목 비중 ' + CONFIG.subjects.map(function (s) { return s.name + ' ' + s.weight; }).join(' : ') +
     ' (하루 ' + CONFIG.budget.totalMinutes + '분 기준)<br>' +
     '수학은 학원에서 하므로 앱에 넣지 않았어요. 영어는 문법 · 단어 · 독해 3파트로 나눴습니다.<br>' +
-    '⏱ 시간 탭: 과목별 순공 타이머(스톱워치·25분·50분·직접) + 날짜별 고정 시간표 + 코드 붙여넣기.';
+    '⏱ 시간 탭: 과목별 순공 타이머(스톱워치·25분·50분·직접) + 날짜별 고정 시간표 + 코드 붙여넣기.<br>' +
+    '⚡ v6(노베에서 인서울): 순공 기준 평일 3시간 · 주말 5시간(인강·학원 제외) · 집중도(상/중/하) · 📝 당일 백지복습 · 🔁 누적복습 · 둠스데이 퀘스트 XP · 오늘의 보상 · 습관 점검표 20 · 환경 체크.';
 }
 
 function setNoteFilter(f) { state.noteFilter = f; renderNotes(); }
@@ -2443,10 +2649,17 @@ function renderNotes() {
    ==========================================================================
    저장 키
      study:<날짜>  {"history":초,"korean":초,"english":초}   그날 측정한 순공(초)
-     studygoal     하루 목표(분) — 기본 CONFIG.budget.totalMinutes
+     lec:<날짜>    인강·학원 시간(초) — 순공에서 제외 (v6)
+     focus:<날짜>  과목별 집중도 {history:'상'|'중'|'하'} (v6)
+     bfocus:<날짜> 시간표 칸별 집중도 {blockId:'상'|'중'|'하'} (v6)
+     rev:<날짜>    아웃풋 체크 {history:{b:1,c:1}} — b=당일 백지복습, c=누적복습 (v6)
+     reward:<날짜> 오늘 끝내고 받을 보상 문장 (v6)
+     env:<날짜>    오늘의 환경 체크 {phone:1, dopamine:1} (v6)
+     habits        공부 습관 점검표 20가지 체크 [1..20] (v6)
+     studygoal     (옛 v5 키 — 이제 안 씀, 백업 호환용으로만 보존. 기준은 CONFIG.studyGoal 평일 180 / 주말 300)
      blocks        고정 시간표 틀 [{id,start,end,label,subject,memo}]  (모든 날짜 공통)
      bchk:<날짜>   그날 체크한 시간표 칸 id 배열
-     timer         실행 중인 타이머(임시) {on,subject,mode,preset,startAt,base}
+     timer         실행 중인 타이머(임시) {on,subject,mode,preset,startAt,base,lec}
    ========================================================================== */
 
 /* 시간표 칸 종류 */
@@ -2542,33 +2755,349 @@ function addStudySec(d, subject, sec) {
   Store.set('study:' + d, JSON.stringify(rec));
   return true;
 }
-function studyGoalMin() {
-  const v = parseInt(Store.get('studygoal'), 10);
-  if (v > 0) return Math.min(1440, v);
-  return CONFIG.budget.totalMinutes;
+/* 인강·학원 시간(순공에서 제외) — 타이머에서 [인강·학원]을 고르고 저장하면 여기로 쌓인다 */
+function lecRec(d) {
+  const raw = Store.json('lec:' + d, null);
+  const out = {};
+  CONFIG.subjects.forEach(function (s) {
+    const v = (raw && typeof raw === 'object') ? Number(raw[s.id]) : 0;
+    out[s.id] = (isFinite(v) && v > 0) ? Math.round(v) : 0;
+  });
+  return out;
 }
-function setGoalMin(m) {
-  m = parseInt(m, 10);
-  if (!(m > 0)) m = CONFIG.budget.totalMinutes;
-  m = Math.max(30, Math.min(1440, m));
-  Store.set('studygoal', String(m));
+function lecSum(rec) {
+  let t = 0;
+  CONFIG.subjects.forEach(function (s) { t += rec[s.id] || 0; });
+  return t;
+}
+function addLecSec(d, subject, sec) {
+  sec = Math.round(sec);
+  if (!(sec > 0)) return false;
+  if (!subjectInfo(subject)) return false;
+  const rec = lecRec(d);
+  rec[subject] = (rec[subject] || 0) + sec;
+  Store.set('lec:' + d, JSON.stringify(rec));
+  return true;
+}
+/* 순공 기준 — 평일 3시간(180분) · 주말 5시간(300분) (CONFIG.studyGoal) */
+function studyGoalMin(d) { return studyGoalFor(d || today()); }
+
+/* ==========================================================================
+   v6 · 노베에서 인서울 — 집중도 · 백지/누적복습 · 퀘스트 XP · 오늘의 보상 · 환경 · 습관 20
+   ========================================================================== */
+/* ---------- 집중도 (상/중/하) ---------- */
+function focusCls(lv) { return lv === '상' ? 'sang' : (lv === '중' ? 'jung' : 'ha'); }
+function focusRec(d) {
+  const f = Store.json('focus:' + d, null);
+  return (f && typeof f === 'object' && !Array.isArray(f)) ? f : {};
+}
+function setFocus(d, subject, level) {
+  if (!subjectInfo(subject) || ['상', '중', '하'].indexOf(level) < 0) return;
+  const f = focusRec(d);
+  if (f[subject] === level) delete f[subject]; else f[subject] = level;
+  if (Object.keys(f).length) Store.set('focus:' + d, JSON.stringify(f)); else Store.del('focus:' + d);
+}
+function toggleFocus(d, subject, level) {
+  setFocus(d, subject, level);
+  const now = focusRec(d)[subject] || '';
+  toast(now ? (subjectEmoji(subject) + ' ' + subjectLabel(subject) + ' 집중도 ' + now + ' 기록!') : '집중도 기록을 지웠어요');
+  renderToday();
   renderTime();
-  toast('하루 순공 목표를 ' + fmtMin(m) + '로 저장했어요');
+  if (state.tab === 'stats') renderStats();
+}
+function blockFocusRec(d) {
+  const f = Store.json('bfocus:' + d, null);
+  return (f && typeof f === 'object' && !Array.isArray(f)) ? f : {};
+}
+function setBlockFocus(id, level) {
+  const d = state.tdate || today();
+  if (['상', '중', '하'].indexOf(level) < 0) return;
+  const bf = blockFocusRec(d);
+  if (bf[id] === level) delete bf[id]; else bf[id] = level;
+  if (Object.keys(bf).length) Store.set('bfocus:' + d, JSON.stringify(bf)); else Store.del('bfocus:' + d);
+  renderBlocks();
+  renderTimeAnalysis();
+  renderTimeBrief();
+  toast(bf[id] ? ('시간표 집중도 ' + bf[id] + ' 기록!') : '시간표 집중도 기록을 지웠어요');
+}
+/* ---------- 당일 백지복습 · 누적복습 ---------- */
+function revRec(d) {
+  const r = Store.json('rev:' + d, null);
+  return (r && typeof r === 'object' && !Array.isArray(r)) ? r : {};
+}
+function revHas(d, subject, kind) {
+  const r = revRec(d)[subject];
+  return !!(r && typeof r === 'object' && r[kind]);
+}
+function toggleReview(d, subject, kind) {
+  if (!subjectInfo(subject)) return;
+  const xp0 = xpTotal();
+  const r = revRec(d);
+  const o = (r[subject] && typeof r[subject] === 'object') ? r[subject] : {};
+  if (o[kind]) delete o[kind]; else o[kind] = 1;
+  if (Object.keys(o).length) r[subject] = o; else delete r[subject];
+  if (Object.keys(r).length) Store.set('rev:' + d, JSON.stringify(r)); else Store.del('rev:' + d);
+  renderToday();
+  renderStrip();
+  if (state.tab === 'time') renderTime();
+  if (state.tab === 'stats') renderStats();
+  const on = revHas(d, subject, kind);
+  const label = (kind === 'b' ? '📝 당일 백지복습' : '🔁 누적복습');
+  if (on) {
+    const gain = xpTotal() - xp0;
+    if (gain > 0) fxXp(gain, (kind === 'b' ? '당일 백지복습' : '누적복습'));
+    toast(label + ' 완료 · ' + subjectLabel(subject) + (gain > 0 ? ' +' + gain + ' XP' : ''));
+  } else {
+    toast(label + ' 해제');
+  }
+}
+
+/* ---------- 게임중독 역이용: 즉각 보상 · 둠스데이 퀘스트(XP) ---------- */
+const QUEST_TITLES = ['둠스데이 견습', '집중 수련생', '백지복습 견습', '한능검 헌터', '5회독 전사',
+  '저녁 집중 마법사', '둠스데이 챔피언', '시간 지배자', '인서울 원정대', '둠스데이 마스터'];
+function xpForItem(n) { return n > 0 ? 10 + (n - 1) * 5 : 0; }
+function dayPlanItems(d) {
+  return dayList(d).filter(function (it) { return !it.rest && it.book !== 'event'; });
+}
+function dayPlanDone(d) {
+  const its = dayPlanItems(d);
+  return its.length > 0 && its.every(function (it) { return (state.checked[it.key] || 0) > 0; });
+}
+function rewardUnlocked(d) {
+  if (isRestDay(d)) return true;
+  const its = dayPlanItems(d);
+  return its.length === 0 || its.every(function (it) { return (state.checked[it.key] || 0) > 0; });
+}
+function xpBreakdown() {
+  let items = 0, rev = 0, days = 0;
+  Object.keys(state.checked).forEach(function (k) { items += xpForItem(state.checked[k] || 0); });
+  Store.keys().forEach(function (k) {
+    if (k.indexOf('rev:') !== 0) return;
+    const r = Store.json(k, null) || {};
+    Object.keys(r).forEach(function (s) {
+      if (r[s] && r[s].b) rev += 15;
+      if (r[s] && r[s].c) rev += 15;
+    });
+  });
+  dates(CONFIG.app.start, CONFIG.app.end).forEach(function (d) { if (dayPlanDone(d)) days += 30; });
+  const total = items + rev + days;
+  return { items: items, rev: rev, days: days, total: total };
+}
+function xpTotal() { return xpBreakdown().total; }
+function xpForDay(d) {
+  let xp = 0;
+  const pre = d + '_';
+  Object.keys(state.checked).forEach(function (k) {
+    if (k.indexOf(pre) === 0) xp += xpForItem(state.checked[k] || 0);
+  });
+  const r = Store.json('rev:' + d, null) || {};
+  Object.keys(r).forEach(function (s) {
+    if (r[s] && r[s].b) xp += 15;
+    if (r[s] && r[s].c) xp += 15;
+  });
+  if (dayPlanDone(d)) xp += 30;
+  return xp;
+}
+function questInfo(xp) {
+  let lv = 1, need = 100, rest = Math.max(0, xp | 0);
+  while (rest >= need && lv < 98) { rest -= need; lv++; need = 100 + (lv - 1) * 50; }
+  return { lv: lv, into: rest, need: need, pct: Math.max(0, Math.min(100, Math.round(rest / need * 100))),
+           title: QUEST_TITLES[(lv - 1) % QUEST_TITLES.length] };
+}
+function rewardOf(d) { const v = Store.get('reward:' + d); return v == null ? '' : String(v); }
+function setRewardText(text) {
+  const d = state.selected;
+  text = String(text == null ? '' : text).trim().slice(0, 60);
+  if (text) Store.set('reward:' + d, text); else Store.del('reward:' + d);
+  renderToday();
+  toast(text ? ('🎁 오늘의 보상: ' + text) : '오늘의 보상을 비웠어요');
+}
+function pickReward(text) {
+  setRewardText(rewardOf(state.selected) === text ? '' : text);
+}
+function setRewardCustom() {
+  const inp = el('rw-input');
+  const v = inp ? inp.value : '';
+  state.rwCustomOpen = false;
+  setRewardText(v);
+  if (inp) inp.value = '';
+}
+function toggleRewardCustom() {
+  state.rwCustomOpen = !state.rwCustomOpen;
+  renderToday();
+  if (state.rwCustomOpen) setTimeout(function () { const i = el('rw-input'); if (i && i.focus) i.focus(); }, 30);
+}
+function envRec(d) {
+  const e = Store.json('env:' + d, null);
+  return (e && typeof e === 'object' && !Array.isArray(e)) ? e : {};
+}
+function toggleEnv(d, key) {
+  const e = envRec(d);
+  if (e[key]) delete e[key]; else e[key] = 1;
+  if (Object.keys(e).length) Store.set('env:' + d, JSON.stringify(e)); else Store.del('env:' + d);
+  const on = !!envRec(d)[key];
+  toast(on ? (key === 'phone' ? '📵 폰 다른 방 분리 ON' : '📈 도파민 전이 ON') : '환경 체크 해제');
+  renderToday();
+  renderEnvGuide();
+}
+function envCompacts(d) {
+  const e = envRec(d);
+  return '<div class="envlines"><span class="envlb" title="오늘의 환경 체크" aria-label="오늘의 환경 체크">🏠</span>' +
+    '<button class="envbtn' + (e.phone ? ' on' : '') + '" onclick="toggleEnv(\'' + d + '\',\'phone\')">📵 폰 다른 방 분리</button>' +
+    '<button class="envbtn' + (e.dopamine ? ' on' : '') + '" onclick="toggleEnv(\'' + d + '\',\'dopamine\')">📈 도파민 전이: 쇼츠→롱폼→책</button>' +
+    '</div>';
+}
+function renderQuest() {
+  const box = el('card-quest'); if (!box) return;
+  const d = state.selected;
+  const xp = xpBreakdown();
+  const q = questInfo(xp.total);
+  const dayXp = xpForDay(d);
+  const rw = rewardOf(d);
+  const rest = isRestDay(d);
+  const unlocked = rewardUnlocked(d);
+  const items = dayPlanItems(d);
+  const left = items.filter(function (it) { return !(state.checked[it.key] || 0); }).length;
+  let h = '';
+  h += '<div class="qhd"><span style="font-size:15px">⚡</span><b>둠스데이 퀘스트</b>' +
+       '<span class="chip gold" id="q-level">Lv.' + q.lv + ' ' + esc(q.title) + '</span>' +
+       '<span class="cnt" id="q-xp">' + xp.total + ' XP</span></div>';
+  h += '<div class="bar qbar"><i style="width:' + q.pct + '%"></i></div>';
+  h += '<div class="sub" id="q-sub">다음 레벨까지 <b>' + (q.need - q.into) + ' XP</b> · ' +
+       (d === today() ? '오늘' : mdOf(d)) + ' <b>+' + dayXp + ' XP</b><br>' +
+       '할 일 완료 +10 · 회독 +5 · 백지·누적복습 +15 · 하루 완주 +30</div>';
+  h += '<div class="qdiv"></div>';
+  h += '<div class="ghd" style="margin:0 0 6px"><b>🎁 오늘 끝내고 받을 보상</b>' +
+       '<span class="cnt" id="rw-state">' + (unlocked ? '해금 🎉' : '🔒 ' + left + '개 남음') + '</span></div>';
+  if (unlocked) {
+    h += '<div class="rw-unlock" id="rw-unlock">' +
+         (rest ? '🌤 오늘은 휴식일 — 마음껏 놀아도 돼! 🎉'
+               : (d === CONFIG.exam.date ? '🎯 시험일 — 맛있는 거 먹고 푹 쉬자! 🎉' : '🎉 할 거 다 하고 놀자! 보상 해금')) +
+         '</div>';
+  } else {
+    h += '<div class="rw-lock" id="rw-lock">다 끝내면 <b>“할 거 다 하고 놀자!”</b> 보상 해금!</div>';
+  }
+  h += '<div class="rwbig"><span>🎁</span><b id="rw-text">' + esc(rw || '아직 보상을 정하지 않았어요') + '</b></div>';
+  h += '<div class="rwchips">' + (CONFIG.rewards || []).map(function (r) {
+    return '<button class="rwchip' + (rw === r ? ' on' : '') + '" data-r="' + esc(r) + '" onclick="pickReward(this.dataset.r)">' + esc(r) + '</button>';
+  }).join('') +
+    '<button class="rwchip' + (state.rwCustomOpen ? ' on' : '') + '" onclick="toggleRewardCustom()">✏️ 직접 입력</button></div>';
+  if (state.rwCustomOpen) {
+    h += '<div class="rwrow"><input id="rw-input" class="inp" placeholder="직접 입력 — 예: 친구랑 30분" ' +
+         'onkeydown="if(event.key===\'Enter\'){event.preventDefault();setRewardCustom();}">' +
+         '<button class="cbtn tap" style="flex:0 0 auto;min-width:56px" onclick="setRewardCustom()">저장</button></div>';
+  }
+  h += '<div class="qdiv"></div>';
+  h += envCompacts(d);
+  box.innerHTML = h;
+}
+let fxTimer = null;
+function fxLayerClear(ms) {
+  if (fxTimer) clearTimeout(fxTimer);
+  fxTimer = setTimeout(function () {
+    const l = el('fx-layer');
+    if (l) { try { l.innerHTML = ''; } catch (e) {} }
+  }, ms);
+}
+function fxXp(gain, label) {
+  const layer = el('fx-layer');
+  if (!layer || !(gain > 0)) return;
+  layer.innerHTML = '<div class="fx-xp">+' + Math.round(gain) + ' XP' + (label ? ' · ' + esc(label) : '') + '</div>';
+  const card = el('card-quest');
+  if (card && card.classList) {
+    card.classList.remove('pulse');
+    card.classList.add('pulse');
+    setTimeout(function () { if (card.classList) card.classList.remove('pulse'); }, 520);
+  }
+  fxLayerClear(1150);
+}
+function celebrate() {
+  const layer = el('fx-layer'); if (!layer) return;
+  const em = ['⚡', '🎉', '💎', '🏆', '✨', '🔥'];
+  let h = '';
+  for (let i = 0; i < 24; i++) {
+    h += '<span class="fx-em" style="left:' + Math.round(Math.random() * 94) + '%;animation-delay:' +
+         (Math.random() * 0.5).toFixed(2) + 's;font-size:' + (16 + Math.round(Math.random() * 14)) + 'px">' +
+         em[i % em.length] + '</span>';
+  }
+  layer.innerHTML = h;
+  fxLayerClear(2400);
+}
+/* ---------- 공부 습관 점검표 20가지 ---------- */
+function habitSet() {
+  const a = Store.json('habits', []);
+  if (!Array.isArray(a)) return [];
+  return a.map(function (x) { return parseInt(x, 10); })
+    .filter(function (n, i, arr) { return n >= 1 && n <= CONFIG.habits.length && arr.indexOf(n) === i; })
+    .sort(function (x, y) { return x - y; });
+}
+function toggleHabitOpen() { state.habitOpen = !state.habitOpen; renderHabits(); }
+function toggleHabit(k) {
+  k = parseInt(k, 10);
+  if (!(k >= 1 && k <= CONFIG.habits.length)) return;
+  let a = habitSet();
+  if (a.indexOf(k) >= 0) a = a.filter(function (x) { return x !== k; });
+  else a.push(k);
+  a.sort(function (x, y) { return x - y; });
+  Store.set('habits', JSON.stringify(a));
+  renderHabits();
+  const n = a.length, need = CONFIG.habitPass || 15;
+  toast((a.indexOf(k) >= 0 ? '습관 ' + k + ' 체크' : '습관 ' + k + ' 해제') + ' · ' + n + '/20' +
+    (n >= need ? ' — 상위권 도전 가능 🔥' : ''));
+}
+function renderHabits() {
+  const list = el('habit-list'); if (!list) return;
+  const on = habitSet();
+  const n = on.length, need = CONFIG.habitPass || 15, total = CONFIG.habits.length;
+  const hit = n >= need;
+  const cnt = el('habit-cnt'); if (cnt) cnt.textContent = n + '/' + total + (hit ? ' 🔥' : '');
+  const bar = el('habit-bar');
+  if (bar) { bar.style.width = Math.round(n / total * 100) + '%'; bar.style.background = hit ? 'var(--green)' : 'var(--blue)'; }
+  const msg = el('habit-msg');
+  if (msg) msg.innerHTML = hit
+    ? '🔥 지금 <b>' + n + '개</b> — <b>상위권 도전 가능!</b> 기준(15개 이상)을 넘었어요.'
+    : '<b>15개 이상</b>이면 <b>상위권 도전 가능</b> — 지금 <b>' + n + '개</b>, ' + (need - n) + '개 더!';
+  const tg = el('habit-toggle'); if (tg) tg.textContent = state.habitOpen ? '접기' : '20가지 펼쳐 보기';
+  if (!state.habitOpen) { list.innerHTML = ''; return; }
+  list.innerHTML = CONFIG.habits.map(function (t, i) {
+    const k = i + 1, yes = on.indexOf(k) >= 0;
+    return '<div class="task habitrow' + (yes ? ' h3 done' : '') + '" onclick="toggleHabit(' + k + ')">' +
+      '<span class="box"></span><span class="ts"><span class="tx"><b>' + k + '.</b> ' + esc(t) + '</span></span></div>';
+  }).join('');
+}
+function renderEnvGuide() {
+  const box = el('env-body'); if (!box) return;
+  const d = today();
+  const e = envRec(d);
+  const items = [
+    { k: 'phone', ico: '📵', t: '폰 다른 방 분리', s: '책상 위도, 가방도 아직 가까워요 — 다른 방에 둘수록 좋아요' },
+    { k: 'dopamine', ico: '📈', t: '도파민 전이: 쇼츠→롱폼→책', s: '쇼츠를 줄이고 롱폼 → 책 → 공부 순서로 천천히 넘어가요' }
+  ];
+  box.innerHTML = items.map(function (it) {
+    const on = !!e[it.k];
+    return '<div class="envitem' + (on ? ' on' : '') + '" onclick="toggleEnv(\'' + d + '\',\'' + it.k + '\')">' +
+      '<span class="eico">' + it.ico + '</span>' +
+      '<span class="etx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' +
+      '<span class="envsw">' + (on ? 'ON' : 'OFF') + '</span></div>';
+  }).join('');
+  const cnt = el('env-cnt');
+  if (cnt) cnt.textContent = ((e.phone ? 1 : 0) + (e.dopamine ? 1 : 0)) + '/2 ON';
 }
 
 /* ---------- 타이머 상태 ---------- */
 function timerDefault() {
-  return { on: false, subject: 'history', mode: 'stop', preset: 25, startAt: 0, base: 0 };
+  return { on: false, subject: 'history', mode: 'stop', preset: 25, startAt: 0, base: 0, lec: false };
 }
 function loadTimer() {
   const t = Store.json('timer', null);
   const out = timerDefault();
   if (t && typeof t === 'object') {
-    ['on', 'subject', 'mode', 'preset', 'startAt', 'base'].forEach(function (k) {
+    ['on', 'subject', 'mode', 'preset', 'startAt', 'base', 'lec'].forEach(function (k) {
       if (t[k] !== undefined && t[k] !== null) out[k] = t[k];
     });
   }
   out.on = !!out.on;
+  out.lec = !!out.lec;
   out.mode = (out.mode === 'down') ? 'down' : 'stop';
   out.preset = Math.max(1, Math.min(300, parseInt(out.preset, 10) || 25));
   out.base = Math.max(0, Number(out.base) || 0);
@@ -2630,12 +3159,15 @@ function timerSave() {
   const sec = Math.round(timerElapsed() / 1000);
   if (sec < 1) { toast('아직 잰 시간이 없어요 — 시작을 눌러 주세요'); return; }
   const d = today();
-  addStudySec(d, t.subject, sec);
+  if (t.lec) addLecSec(d, t.subject, sec);
+  else addStudySec(d, t.subject, sec);
   t.base = 0; t.startAt = 0; t.on = false;
   saveTimer();
+  state.tdate = d;   /* 방금 저장한 오늘 기록이 시간 탭 요약에 바로 보이게 */
   renderTime();
   renderStats();
-  toast(subjectEmoji(t.subject) + ' ' + fmtMin(sec / 60) + ' 저장 · 오늘 순공 ' + fmtMin(studySum(studyRec(d)) / 60));
+  if (t.lec) toast('🏫 ' + subjectLabel(t.subject) + ' ' + fmtMin(sec / 60) + ' 저장 · 인강·학원(순공 제외) · 오늘 순공 ' + fmtMin(studySum(studyRec(d)) / 60));
+  else toast(subjectEmoji(t.subject) + ' ' + fmtMin(sec / 60) + ' 저장 · 오늘 순공 ' + fmtMin(studySum(studyRec(d)) / 60));
 }
 function setTimerSubject(id) {
   if (!subjectInfo(id)) return;
@@ -2645,6 +3177,14 @@ function setTimerSubject(id) {
   saveTimer();
   renderTimerCard();
   renderMiniTimer();
+}
+/* v6 · 기록 종류 — 순공 / 인강·학원(순공 제외) */
+function setTimerKind(lec) {
+  const t = state.timer;
+  t.lec = !!lec;
+  saveTimer();
+  renderTimerCard();
+  toast(lec ? '🏫 인강·학원 — 순공에서 빼고 따로 기록해요' : '📚 순공 시간으로 기록해요');
 }
 function setTimerMode(mode, preset) {
   const t = state.timer;
@@ -2719,18 +3259,18 @@ function paintMiniTimer(ms) {
 function renderMiniTimer() {
   const t = state.timer || timerDefault();
   const tot = studySum(studyRec(today()));
-  const goal = studyGoalMin() * 60;
+  const goal = studyGoalFor(today()) * 60;
   const ms = timerElapsed();
   const c = el('mini-clock');
   if (c) c.textContent = fmtClock(ms);
   const s = el('mini-sub');
   if (s) {
-    s.textContent = t.on ? (subjectEmoji(t.subject) + ' ' + subjectLabel(t.subject) + ' 재는 중')
+    s.textContent = t.on ? ((t.lec ? '🏫 ' : subjectEmoji(t.subject) + ' ') + subjectLabel(t.subject) + (t.lec ? ' (인강·학원) 재는 중' : ' 재는 중'))
       : (ms >= 1000 ? ('⏸ ' + subjectLabel(t.subject) + ' ' + fmtClock(ms)) : '⏱ 순공 타이머');
   }
   const n = el('mini-note');
   if (n) {
-    n.textContent = '오늘 순공 ' + fmtMin(tot / 60) + ' / ' + fmtMin(goal / 60) +
+    n.textContent = '오늘 순공 ' + fmtMin(tot / 60) + ' / 기준 ' + fmtMin(goal / 60) +
       ' · ' + (goal ? Math.round(tot / goal * 100) : 0) + '%';
   }
   const b = el('mini-btn');
@@ -2748,6 +3288,7 @@ function renderTime() {
   renderTStrip();
   renderTimerCard();
   renderStudySummary();
+  renderTimeAnalysis();
   renderBlocks();
   renderMiniTimer();
 }
@@ -2797,6 +3338,20 @@ function renderTimerCard() {
   });
   h += '</div>';
 
+  /* v6 · 기록 종류 — 순공 / 인강·학원(순공 제외) */
+  h += '<div class="chips">' +
+    '<button class="cbtn' + (!t.lec ? ' on' : '') + '" onclick="setTimerKind(false)">📚 순공 시간</button>' +
+    '<button class="cbtn' + (t.lec ? ' on' : '') + '" onclick="setTimerKind(true)">🏫 인강·학원 (순공 제외)</button>' +
+  '</div>';
+
+  /* v6 · 오늘 이 과목 집중도(상/중/하) 원터치 */
+  const foT = focusRec(today());
+  h += '<div class="focusrow" style="margin:2px 0 9px"><span class="flb">오늘 ' + subjectEmoji(t.subject) + ' ' + esc(subjectLabel(t.subject)) + ' 집중도</span>' +
+    ['상', '중', '하'].map(function (lv) {
+      return '<button class="focbtn ' + focusCls(lv) + (foT[t.subject] === lv ? ' on' : '') +
+        '" onclick="toggleFocus(\'' + today() + '\',\'' + t.subject + '\',\'' + lv + '\')">' + lv + '</button>';
+    }).join('') + '</div>';
+
   /* 모드 */
   h += '<div class="chips">' +
     '<button class="cbtn' + (t.mode === 'stop' ? ' on' : '') + '" onclick="setTimerMode(\'stop\')">⏱ 스톱워치</button>' +
@@ -2827,7 +3382,7 @@ function renderTimerCard() {
     '<button class="tbtn save tap" onclick="timerSave()">💾 저장</button>' +
     '<button class="tbtn tap" onclick="timerDiscard()">초기화</button>' +
   '</div>';
-  h += '<div class="sub" style="margin-top:9px;line-height:1.6">탭을 옮기거나 앱을 닫아도 <b>시각(Date.now)</b>으로 재서 시간이 어긋나지 않아요. <b>저장</b>을 누르면 오늘(' + mdOf(today()) + ') 순공 기록에 쌓입니다.</div>';
+  h += '<div class="sub" style="margin-top:9px;line-height:1.6">탭을 옮기거나 앱을 닫아도 <b>시각(Date.now)</b>으로 재서 시간이 어긋나지 않아요. <b>저장</b>을 누르면 오늘(' + mdOf(today()) + ') 순공 기록에 쌓이고, <b>인강·학원</b>을 고르면 순공에서 빼고 따로 기록해요.</div>';
   box.innerHTML = h;
 }
 function renderStudySummary() {
@@ -2836,31 +3391,27 @@ function renderStudySummary() {
   const d = state.tdate;
   const rec = studyRec(d);
   const tot = studySum(rec);
-  const goalMin = studyGoalMin();
+  const goalMin = studyGoalFor(d);
   const goal = goalMin * 60;
+  const ltot = lecSum(lecRec(d));
   const pct = goal ? Math.min(100, Math.round(tot / goal * 100)) : 0;
   let h = '';
   if (isRestDay(d)) {
     h += '<div class="restnote">🌤 <b>' + esc(restDowLabel()) + '</b> — 정규 진도는 쉬는 날이에요. 시간 칸·타이머 기록은 그대로 할 수 있어요.</div>';
   }
+  const wknd = isWeekend(d);
   h += '<div class="ghd"><b>📊 ' + (d === today() ? '오늘' : mdOf(d)) + ' 순공</b>' +
-       '<span class="cnt">' + fmtMin(tot / 60) + ' / ' + fmtMin(goalMin) + '</span></div>';
+       '<span class="cnt">' + fmtMin(tot / 60) + ' / 기준 ' + fmtMin(goalMin) + '</span></div>';
 
-  /* 목표 */
-  h += '<div class="chips">';
-  [180, 240, 300, 360, 420].forEach(function (m) {
-    h += '<button class="cbtn' + (goalMin === m ? ' on' : '') + '" onclick="setGoalMin(' + m + ')">' + (m / 60) + '시간</button>';
-  });
-  h += '<span class="cbtn" style="display:flex;align-items:center;gap:4px;flex:0 0 auto">' +
-       '<input class="tin" style="width:54px;text-align:center;padding:5px 2px" type="number" min="30" max="1440" inputmode="numeric" value="' + goalMin + '" onchange="setGoalMin(this.value)">' +
-       '<span style="font-size:11.5px;font-weight:800;color:var(--txt3)">분</span></span>';
-  h += '</div>';
+  /* v6 · 순공 기준 — 평일 3시간 · 주말 5시간 (인강·학원 시간 제외) */
+  h += '<div class="sub" style="margin:0 0 7px">기준 <b>평일 3시간 · 주말 5시간</b> — 이 날은 <b>' + (wknd ? '주말 5시간' : '평일 3시간') + '</b> · ' +
+       '<b>인강·학원 시간 제외</b>' + (ltot > 0 ? ' · 🏫 인강·학원 ' + fmtMin(ltot / 60) + ' 따로 기록' : '') + '</div>';
 
   h += '<div style="display:flex;align-items:center;gap:8px;margin:0 0 2px">' +
        '<span style="font-size:10.5px;font-weight:800;color:var(--txt3);flex:0 0 auto">달성률</span>' +
        '<span class="bar" style="flex:1"><i style="width:' + pct + '%;background:var(--' + (pct >= 100 ? 'green' : 'blue') + ')"></i></span>' +
        '<span style="font-size:11.5px;font-weight:800">' + pct + '%</span></div>';
-  h += '<div class="sub" style="margin:0 0 6px">' + (tot >= goal && goal > 0 ? '🎉 오늘 목표 달성! ' : '') +
+  h += '<div class="sub" style="margin:0 0 6px">' + (tot >= goal && goal > 0 ? '🎉 오늘 기준 달성! ' : '') +
        '남은 시간 ' + fmtMin(Math.max(0, goalMin - tot / 60)) + '</div>';
 
   /* 과목별 실측 */
@@ -2877,6 +3428,10 @@ function renderStudySummary() {
   });
   h += '<div class="sub" style="margin-top:8px">목표 비중 ' + CONFIG.subjects.map(function (s) { return s.weight; }).join(' : ') +
        ' · 실제 비중 ' + (tot ? actual.join(' : ') : '- ' + '아직 기록 없음') + '</div>';
+  const foD = focusRec(d);
+  const foTxtD = CONFIG.subjects.filter(function (s) { return foD[s.id]; })
+    .map(function (s) { return s.emoji + ' ' + s.name + ' ' + foD[s.id]; }).join(' · ');
+  h += '<div class="sub" style="margin-top:3px">🎯 집중도: ' + (foTxtD ? esc(foTxtD) : '아직 기록 없음 — 과목 카드·타이머에서 상·중·하로 남겨요') + '</div>';
 
   /* 최근 7일 */
   h += '<div class="ghd" style="margin-top:11px"><b>최근 7일</b><span class="cnt">순공</span></div>';
@@ -2886,10 +3441,10 @@ function renderStudySummary() {
     days.push(dd);
     mins.push(Math.round(studySum(studyRec(dd)) / 60));
   }
-  const mx = Math.max.apply(null, mins.concat([goalMin, 1]));
+  const mx = Math.max.apply(null, mins.concat([300, 1]));
   h += '<div class="wks">' + mins.map(function (v, i) {
     return '<div title="' + days[i] + ' ' + v + '분"' + (v ? '' : ' style="opacity:.55"') + '>' +
-      '<i style="height:' + Math.max(3, Math.round(v / mx * 60)) + 'px;background:' + (v >= goalMin ? 'var(--green)' : 'var(--blue)') + '"></i></div>';
+      '<i style="height:' + Math.max(3, Math.round(v / mx * 60)) + 'px;background:' + (v >= studyGoalFor(days[i]) ? 'var(--green)' : 'var(--blue)') + '"></i></div>';
   }).join('') + '</div>';
   h += '<div class="wkl">' + days.map(function (dd) { return '<span>' + (+dd.slice(8)) + '</span>'; }).join('') + '</div>';
   box.innerHTML = h;
@@ -2963,13 +3518,23 @@ function renderBlocks() {
     const k = BKIND[b.subject] || BKIND.self;
     const on = chk.indexOf(b.id) >= 0;
     const min = Math.max(0, toMin(b.end) - toMin(b.start));
+    const studyKind = ['history', 'korean', 'english', 'self'].indexOf(b.subject) >= 0;
+    const bf = blockFocusRec(d);
     return '<div class="blk' + (on ? ' on' : '') + '">' +
       '<button class="bchk" onclick="toggleBlock(\'' + esc(b.id) + '\')" aria-label="체크">✓</button>' +
       '<div class="btm"><b>' + esc(b.start) + '</b><span>' + esc(b.end) + '</span></div>' +
       '<div class="bl"><b>' + esc(b.label) + '</b><small>' +
         '<span class="dotk" style="background:' + k.dot + '"></span>' + k.emoji + ' ' + esc(k.name) +
         ' · ' + (min ? fmtMin(min) : '-') + (b.memo ? ' · ' + esc(b.memo) : '') +
-      '</small></div>' +
+      '</small>' +
+      (studyKind
+        ? '<div class="bfoc"><span class="blb">집중</span>' +
+            ['상', '중', '하'].map(function (lv) {
+              return '<button class="focbtn sm ' + focusCls(lv) + (bf[b.id] === lv ? ' on' : '') +
+                '" onclick="event.stopPropagation();setBlockFocus(\'' + esc(b.id) + '\',\'' + lv + '\')">' + lv + '</button>';
+            }).join('') + '</div>'
+        : '') +
+      '</div>' +
       '<button class="bedit" onclick="openBlockEdit(\'' + esc(b.id) + '\')" aria-label="수정">✎</button>' +
       '</div>';
   }).join('');
@@ -3223,6 +3788,107 @@ function fillSchedTemplate() {
   toast('템플릿 코드를 넣었어요');
 }
 
+/* ---------- v6 · 주간 순공 · 집중도 분석 ---------- */
+function focusScoreOf(lv) { return lv === '상' ? 3 : (lv === '중' ? 2 : (lv === '하' ? 1 : 0)); }
+function focusAllStats() {
+  const counts = { '상': 0, '중': 0, '하': 0 };
+  const byDow = [0, 1, 2, 3, 4, 5, 6].map(function () { return { n: 0, sum: 0, top: 0 }; });
+  const byBucket = [{ n: 0, sum: 0, top: 0 }, { n: 0, sum: 0, top: 0 }, { n: 0, sum: 0, top: 0 }];
+  let revB = 0, revC = 0;
+  const blockMap = {};
+  loadBlocks().forEach(function (b) { blockMap[b.id] = b; });
+  Store.keys().forEach(function (k) {
+    if (k.indexOf('focus:') === 0) {
+      const dd = k.slice(6), f = Store.json(k, null) || {};
+      const dw = dowOf(dd);
+      Object.keys(f).forEach(function (s) {
+        const lv = f[s]; if (counts[lv] === undefined) return;
+        counts[lv]++;
+        const sc = focusScoreOf(lv);
+        byDow[dw].n++; byDow[dw].sum += sc; if (lv === '상') byDow[dw].top++;
+      });
+    } else if (k.indexOf('bfocus:') === 0) {
+      const dd = k.slice(7), bf = Store.json(k, null) || {};
+      Object.keys(bf).forEach(function (id) {
+        const lv = bf[id]; if (counts[lv] === undefined) return;
+        counts[lv]++;
+        const dw = dowOf(dd); const sc = focusScoreOf(lv);
+        byDow[dw].n++; byDow[dw].sum += sc; if (lv === '상') byDow[dw].top++;
+        const b = blockMap[id];
+        if (b) {
+          const hh = Math.floor(toMin(b.start) / 60);
+          const bi = hh < 12 ? 0 : (hh < 18 ? 1 : 2);
+          byBucket[bi].n++; byBucket[bi].sum += sc; if (lv === '상') byBucket[bi].top++;
+        }
+      });
+    } else if (k.indexOf('rev:') === 0) {
+      const r = Store.json(k, null) || {};
+      Object.keys(r).forEach(function (s) {
+        if (r[s] && r[s].b) revB++;
+        if (r[s] && r[s].c) revC++;
+      });
+    }
+  });
+  return { counts: counts, byDow: byDow, byBucket: byBucket, revB: revB, revC: revC };
+}
+function renderTimeAnalysis() {
+  const box = el('t-analysis'); if (!box) return;
+  const d = state.tdate || today();
+  const dow = dowOf(d);
+  const mon = addD(d, -((dow + 6) % 7));
+  const week = dates(mon, addD(mon, 6));
+  const mins = week.map(function (w) { return Math.round(studySum(studyRec(w)) / 60); });
+  const goals = week.map(function (w) { return studyGoalFor(w); });
+  const mx = Math.max.apply(null, mins.concat(goals, [60]));
+  let h = '<div class="ghd"><b>📈 요일별 순공 · 집중도</b><span class="cnt">' + mdOf(week[0]) + '~' + mdOf(week[6]) + '</span></div>';
+  h += '<div class="sub" style="margin:0 0 4px">이 주의 요일별 순공 시간 — 초록 막대가 <b>기준 달성</b>(평일 3시간 · 주말 5시간)</div>';
+  h += '<div class="wkg">';
+  week.forEach(function (w, i) {
+    const m = mins[i], g = goals[i], met = g > 0 && m >= g;
+    const hh = m > 0 ? Math.max(4, Math.round(m / mx * 56)) : 2;
+    const vtxt = m >= 60 ? (Math.floor(m / 60) + ':' + pad2(m % 60)) : (m + '분');
+    h += '<div class="wkgc' + (w === d ? ' sel' : '') + '" title="' + w + ' · ' + m + '분 / 기준 ' + g + '분">' +
+      '<span class="wkgv">' + (m > 0 ? vtxt : '-') + '</span>' +
+      '<div class="wkgb"><i style="height:' + hh + 'px;background:' + (met ? 'var(--green)' : (m > 0 ? 'var(--blue)' : 'transparent')) + '"></i></div>' +
+      '<span class="wkgl">' + DOWS[dowOf(w)] + '</span>' +
+      '<span class="wkgg">' + (g / 60) + 'h</span>' +
+      '</div>';
+  });
+  h += '</div>';
+
+  const st = focusAllStats();
+  const totalF = st.counts['상'] + st.counts['중'] + st.counts['하'];
+  h += '<div class="ghd" style="margin-top:13px"><b>🎯 집중도 분포</b><span class="cnt">' + totalF + '회 기록</span></div>';
+  h += '<div class="fdist">' +
+    '<div class="fs-sang"><b>' + st.counts['상'] + '</b><span>상 · 몰입</span></div>' +
+    '<div class="fs-jung"><b>' + st.counts['중'] + '</b><span>중 · 보통</span></div>' +
+    '<div class="fs-ha"><b>' + st.counts['하'] + '</b><span>하 · 집중↓</span></div></div>';
+  let bi = -1, bavg = 0;
+  st.byDow.forEach(function (x, i) {
+    if (!x.n) return;
+    const avg = x.sum / x.n;
+    if (avg > bavg + 1e-9) { bavg = avg; bi = i; }
+  });
+  const bnames = ['아침(06~12시)', '오후(12~18시)', '저녁(18~24시)'];
+  let bj = -1, bjav = 0;
+  st.byBucket.forEach(function (x, i) {
+    if (!x.n) return;
+    const avg = x.sum / x.n;
+    if (avg > bjav + 1e-9) { bjav = avg; bj = i; }
+  });
+  if (bi < 0 && bj < 0) {
+    h += '<div class="fbest">집중도를 기록하면 <b>언제 집중이 잘 되는지</b> 보여줘요 — 과목 카드·타이머·시간표 칸에서 상·중·하를 눌러 보세요.</div>';
+  } else {
+    h += '<div class="fbest">집중이 잘 되는 때: ' +
+      (bi >= 0 ? '<b>' + DOWS[bi] + '요일</b> (평균 ' + bavg.toFixed(1) + ' / 3)' : '') +
+      (bi >= 0 && bj >= 0 ? ' · ' : '') +
+      (bj >= 0 ? '<b>' + bnames[bj] + '</b> (평균 ' + bjav.toFixed(1) + ' / 3)' : '') +
+      '<br>가장 어려운 과목을 그 시간대에 배치해 보세요.</div>';
+  }
+  h += '<div class="sub" style="margin-top:8px">📝 당일 백지복습 <b>' + st.revB + '회</b> · 🔁 누적복습 <b>' + st.revC + '회</b> 누적</div>';
+  box.innerHTML = h;
+}
+
 /* ---------- 진도 탭에 순공 요약 ---------- */
 function renderStudyStats() {
   const box = el('st-study');
@@ -3240,7 +3906,11 @@ function renderStudyStats() {
     '<div><b>' + days + '일</b><span>순공 기록한 날</span></div>' +
     '<div><b>' + fmtMin(best / 60) + '</b><span>최고 하루</span></div>';
   const cnt = el('st-study-cnt');
-  if (cnt) cnt.textContent = '목표 ' + fmtMin(studyGoalMin()) + '/일';
+  if (cnt) cnt.textContent = '기준 평일 3h · 주말 5h';
+  const fs = focusAllStats();
+  const fbox = el('st-focus');
+  if (fbox) fbox.innerHTML = '🎯 집중도 상 <b>' + fs.counts['상'] + '</b> · 중 <b>' + fs.counts['중'] +
+    '</b> · 하 <b>' + fs.counts['하'] + '</b> · 📝 당일 백지복습 <b>' + fs.revB + '회</b> · 🔁 누적복습 <b>' + fs.revC + '회</b>';
 }
 
 /* ==========================================================================
@@ -3259,7 +3929,7 @@ function collectBackup() {
   });
   return {
     app: '겨울방학 계획',
-    version: 3,
+    version: 4,
     exportedAt: new Date().toISOString(),
     checked: state.checked,
     notes: state.notes,
@@ -3377,7 +4047,9 @@ function resetAll() {
   Store.keys().forEach(function (k) {
     if (k.indexOf('chk:') === 0 || k.indexOf('memo:') === 0 || k.indexOf('task:') === 0 ||
         k.indexOf('close:') === 0 || k.indexOf('time:') === 0 ||
-        k.indexOf('study:') === 0 || k.indexOf('bchk:') === 0) Store.del(k);
+        k.indexOf('study:') === 0 || k.indexOf('bchk:') === 0 ||
+        k.indexOf('lec:') === 0 || k.indexOf('focus:') === 0 || k.indexOf('bfocus:') === 0 ||
+        k.indexOf('rev:') === 0 || k.indexOf('reward:') === 0 || k.indexOf('env:') === 0) Store.del(k);
   });
   Store.del('weaknotes');
   Store.del('timer');
