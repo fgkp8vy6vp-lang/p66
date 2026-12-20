@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>윤기 공부자료 · 교재 허브</title>
+<meta name="description" content="예비 중3 윤기의 맞춤 교재 카탈로그와 매일 모은 공부자료 아카이브">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="공부자료·교재">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<style>
+:root{
+  --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
+  --text:#111214; --quiet:#5F656E; --faint:#9AA0A8;
+  --key:#000000; --on-key:#FFFFFF;
+  --red:#C62828; --amber:#8A5A00; --green:#1B6E3C;
+  --s-blue:#1D4ED8; --s-violet:#6D28D9; --s-orange:#B4400E; --s-green:#047857; --s-brown:#7C5227;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#101114; --card:#1B1D22; --fill:rgb(255 255 255 / .07);
+    --text:#F4F5F7; --quiet:#B6BAC4; --faint:#7E8490;
+    --key:#F4F5F7; --on-key:#111214;
+    --red:#FF8585; --amber:#F0B45A; --green:#63DB97;
+    --s-blue:#8AB4FF; --s-violet:#C0A6FF; --s-orange:#FFA07A; --s-green:#63DB97; --s-brown:#D2A87C;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--text);
+  font-family:Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size:15px; line-height:1.5; font-variant-numeric:tabular-nums;
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.glyph{width:20px;height:20px;flex:0 0 auto;display:inline-block;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none !important}
+
+.page{max-width:1040px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+.hd h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-0.02em;line-height:1.25;text-wrap:balance}
+.hd .sub{margin:4px 0 14px;color:var(--quiet);font-size:13px;line-height:1.45}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{min-height:44px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--quiet);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:0 0 auto;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+.tab .glyph{width:18px;height:18px}
+.tab .tcount{font-size:12px;font-weight:700;opacity:.72}
+.tab.is-on{background:var(--key);color:var(--on-key)}
+.tab:active{transform:scale(.97)}
+
+.search{position:relative;margin:0 0 12px}
+.search > .glyph{position:absolute;left:14px;top:14px;color:var(--quiet);pointer-events:none}
+.search input{width:100%;height:48px;padding:0 46px 0 42px;border:0;border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:15px;outline:none;-webkit-appearance:none;appearance:none}
+.search input:focus{box-shadow:0 0 0 2px var(--key)}
+.search input::placeholder{color:var(--faint)}
+.search .clear{position:absolute;right:2px;top:2px;width:44px;height:44px;border-radius:999px;display:none;align-items:center;justify-content:center;color:var(--quiet)}
+.search .clear.show{display:flex}
+
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.frow{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.flabel{flex:0 0 30px;padding-top:13px;color:var(--quiet);font-size:12px;font-weight:700;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
+.chips-scroll{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 4px;margin:-2px -2px -4px}
+.chips-scroll::-webkit-scrollbar{display:none}
+.chip{min-height:44px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--quiet);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+.chip.is-on{background:var(--key);color:var(--on-key)}
+.chip:active{transform:scale(.97)}
+
+.combo-banner{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:8px 8px 8px 14px;margin:0 0 12px}
+.combo-banner > .glyph{color:var(--quiet)}
+.combo-banner .cb-t{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.35}
+.combo-banner .cb-t small{display:block;color:var(--quiet);font-weight:500;font-size:12px}
+.combo-banner button{min-height:44px;padding:0 12px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.combo-banner button:active{transform:scale(.97)}
+
+.listmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.listmeta .cnt{color:var(--quiet);font-size:13px;font-weight:600}
+.viewtog{min-height:44px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--text);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;transition:transform .12s ease-out}
+.viewtog:active{transform:scale(.97)}
+
+#book-cards{display:flex;flex-direction:column;gap:10px}
+.bcard{background:var(--card);border-radius:20px;padding:12px}
+.bopen{display:flex;gap:12px;width:100%;text-align:left;align-items:flex-start;transition:transform .12s ease-out}
+.bopen:active{transform:scale(.97)}
+.cov{width:56px;height:76px;object-fit:cover;border-radius:8px;background:var(--fill);flex:0 0 auto;display:block}
+.binfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.bname{font-size:15px;font-weight:700;line-height:1.32;letter-spacing:-0.01em}
+.bmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--quiet);font-size:12px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:0 0 auto;display:inline-block}
+.tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tag{font-size:12px;font-weight:600;color:var(--quiet);background:var(--fill);border-radius:999px;padding:3px 9px;line-height:1.35;white-space:nowrap}
+.tag.diff{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
+.tag.hot{color:var(--amber);background:var(--fill)}
+.meter{display:inline-flex;gap:2px;align-items:center}
+.meter i{display:block;width:6px;height:6px;border-radius:2px;background:var(--faint);opacity:.45}
+.meter i.on{background:var(--key);opacity:1}
+.bfeat{font-size:13px;color:var(--quiet);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bstates{display:flex;gap:8px;margin-top:10px}
+.st{flex:1;min-height:44px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out;white-space:nowrap}
+.st .glyph{width:18px;height:18px}
+.st.is-on{background:var(--key);color:var(--on-key)}
+.st:active{transform:scale(.97)}
+
+#book-table-view{display:none}
+.tablewrap{background:var(--card);border-radius:20px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.btable{width:100%;min-width:1000px;border-collapse:collapse;font-size:14px;table-layout:fixed}
+html[data-wide] .btable{min-width:0}
+.btable th{position:sticky;top:0;z-index:1;background:var(--card);color:var(--quiet);font-size:12px;font-weight:700;text-align:left;padding:14px 10px 8px;white-space:nowrap}
+.btable td{padding:10px;vertical-align:middle}
+.btable tbody tr{cursor:pointer}
+.btable tbody tr:active .rowopen{transform:scale(.97)}
+.btable td.tcovcell{width:64px}
+.btable .tcov{width:44px;height:60px;object-fit:cover;border-radius:6px;background:var(--fill);display:block}
+.rowopen{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;transition:transform .12s ease-out}
+.tname{font-weight:700;font-size:14px;line-height:1.35}
+.tsub{color:var(--quiet);font-size:12px;font-weight:600}
+.tfeat{font-size:13px;color:var(--quiet);line-height:1.45;min-width:180px}
+.ttip{font-size:13px;line-height:1.45;min-width:180px}
+.tstate{display:flex;gap:6px}
+.tstate .st{width:44px;flex:0 0 auto;padding:0;gap:0;font-size:0}
+
+.empty{padding:32px 12px;text-align:center;color:var(--quiet);font-size:14px;line-height:1.6}
+
+#combo-list{display:flex;flex-direction:column;gap:12px}
+.combo{background:var(--card);border-radius:20px;padding:16px}
+.combo-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.combo-h h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-0.01em;line-height:1.35;text-wrap:balance}
+.combo-h .n{color:var(--quiet);font-size:12px;font-weight:700;flex:0 0 auto}
+.combo .desc{margin:6px 0 8px;font-size:13px;color:var(--quiet);line-height:1.5}
+.cbooks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.cbook{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:56px;padding:5px 4px;border-radius:12px;transition:transform .12s ease-out,background .15s ease-out}
+.cbook:active{transform:scale(.97);background:var(--fill)}
+.cbook img{width:36px;height:48px;object-fit:cover;border-radius:5px;background:var(--fill);flex:0 0 auto;display:block}
+.cbook .cbt{display:flex;flex-direction:column;min-width:0;gap:1px}
+.cbook b{font-size:13.5px;font-weight:700;line-height:1.35}
+.cbook .why{font-size:12px;color:var(--quiet);line-height:1.4}
+.combo-go{margin-top:10px;width:100%;min-height:44px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:transform .12s ease-out}
+.combo-go:active{transform:scale(.97)}
+html[data-wide] #combo-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+
+#arc-list{display:flex;flex-direction:column;gap:10px}
+.acard{background:var(--card);border-radius:20px;padding:16px}
+.ahead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.adate{font-size:12px;font-weight:700;color:var(--quiet)}
+.acat{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--text)}
+.a-title{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.4;letter-spacing:-0.01em;text-wrap:balance}
+.a-full{margin:0 0 8px;font-size:12px;color:var(--quiet);line-height:1.45}
+.asum{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.asum li{position:relative;padding-left:12px;font-size:13.5px;line-height:1.58}
+.asum li::before{content:"";position:absolute;left:2px;top:.66em;width:4px;height:4px;border-radius:50%;background:var(--quiet)}
+.acard.collapsed .asum li:nth-child(n+4){display:none}
+.acard.collapsed .asum li{-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}
+.amore{min-height:44px;padding:0 2px;color:var(--quiet);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:4px;transition:transform .12s ease-out}
+.amore:active{transform:scale(.97)}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kw span{font-size:12px;color:var(--quiet);background:var(--fill);border-radius:999px;padding:3px 9px}
+.afiles{display:flex;flex-direction:column;gap:4px;margin-top:9px}
+.afile{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--quiet);font-weight:600;line-height:1.45;word-break:break-all}
+.afile .glyph{width:16px;height:16px;margin-top:1px}
+.aacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.alink{min-height:44px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--text);font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease-out}
+.alink:active{transform:scale(.97)}
+.ast{min-height:44px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease-out,background .15s ease-out,color .15s ease-out}
+.ast.is-on{background:var(--key);color:var(--on-key)}
+.ast:active{transform:scale(.97)}
+
+.sheet-back{position:fixed;inset:0;background:rgb(0 0 0 / .42);opacity:0;pointer-events:none;transition:opacity .18s ease-out;z-index:40}
+.sheet-back.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);border-radius:20px 20px 0 0;max-height:88dvh;overflow-y:auto;padding:18px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .2s ease-out;box-shadow:0 8px 28px rgb(0 0 0 / .14)}
+.sheet.open{transform:translateY(0)}
+html[data-wide] .sheet{left:50%;right:auto;width:min(600px, calc(100% - 32px));bottom:20px;border-radius:20px;transform:translate(-50%, calc(100% + 32px))}
+html[data-wide] .sheet.open{transform:translate(-50%, 0)}
+.shead{display:flex;gap:14px;align-items:flex-start}
+.scov{width:92px;height:124px;object-fit:cover;border-radius:10px;background:var(--fill);flex:0 0 auto;display:block}
+.shead-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.shead-t h2{margin:0;font-size:18px;font-weight:800;line-height:1.32;letter-spacing:-0.01em;text-wrap:balance}
+.sclose{width:44px;height:44px;flex:0 0 auto;border-radius:999px;background:var(--fill);color:var(--text);display:inline-flex;align-items:center;justify-content:center;margin:-6px -6px 0 0;transition:transform .12s ease-out}
+.sclose:active{transform:scale(.97)}
+.ssec{margin-top:18px}
+.ssec h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--quiet)}
+.ssec p{margin:0;font-size:14.5px;line-height:1.62}
+.ssec p.tip{background:var(--fill);border-radius:12px;padding:12px 14px}
+.sfoot{margin:18px 0 0;font-size:12px;color:var(--quiet);line-height:1.5}
+.scombo{min-height:44px;padding:0 14px;border-radius:999px;background:var(--fill);color:var(--text);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.scombo:active{transform:scale(.97)}
+
+.foot{margin-top:26px;color:var(--quiet);font-size:12px;line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="glyph-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol>
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="glyph-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="glyph-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+  <symbol id="glyph-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="glyph-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></symbol>
+  <symbol id="glyph-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="glyph-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></symbol>
+  <symbol id="glyph-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="glyph-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="glyph-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></symbol>
+  <symbol id="glyph-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="glyph-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></symbol>
+  <symbol id="glyph-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></symbol>
+</svg>
+
+<div class="page">
+  <header class="hd">
+    <h1>윤기 공부자료 · 교재 허브</h1>
+    <p class="sub">예비 중3 · 천재(노미숙) 국어 · 아이패드 학습 — 맞춤 교재 카탈로그와 매일 모은 공부자료를 한곳에</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="허브 구역">
+    <button class="tab is-on" role="tab" aria-selected="true" data-tab="books"><svg class="glyph" aria-hidden="true"><use href="#glyph-grid"/></svg><span>교재</span><span class="tcount" id="tcount-books">70</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="combos"><svg class="glyph" aria-hidden="true"><use href="#glyph-target"/></svg><span>추천 조합</span><span class="tcount" id="tcount-combos">5</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="archive"><svg class="glyph" aria-hidden="true"><use href="#glyph-book"/></svg><span>공부자료</span><span class="tcount" id="tcount-archive">20</span></button>
+  </nav>
+
+  <!-- ───────────── 교재 탭 ───────────── -->
+  <section class="tabsec" id="tab-books" role="tabpanel">
+    <div class="combo-banner" id="combo-banner" hidden>
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-target"/></svg>
+      <span class="cb-t" id="combo-banner-t"></span>
+      <button type="button" id="combo-clear"><svg class="glyph" aria-hidden="true" style="width:16px;height:16px"><use href="#glyph-x"/></svg>전체 보기</button>
+    </div>
+
+    <div class="search">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"/></svg>
+      <input id="book-q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="교재명·출판사·키워드 검색 (예: 쎈, 문법, 디북패스)" aria-label="교재 검색">
+      <button type="button" class="clear" id="book-q-clear" aria-label="검색어 지우기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"/></svg></button>
+    </div>
+
+    <div class="filters">
+      <div class="frow"><span class="flabel">과목</span><div class="chips" id="chips-subj"></div></div>
+      <div class="frow"><span class="flabel">구분</span><div class="chips" id="chips-kind"></div></div>
+      <div class="frow"><span class="flabel">난이도</span><div class="chips" id="chips-diff"></div></div>
+      <div class="frow"><span class="flabel">유형</span><div class="chips chips-scroll" id="chips-type"></div></div>
+    </div>
+
+    <div class="listmeta">
+      <span class="cnt" id="book-count"></span>
+      <button type="button" class="viewtog" id="viewtoggle"><svg class="glyph" aria-hidden="true" style="width:18px;height:18px"><use href="#glyph-list"/></svg><span>표로 보기</span></button>
+    </div>
+
+    <div id="book-cards"></div>
+    <div id="book-table-view">
+      <div class="tablewrap">
+        <table class="btable" id="book-table">
+          <colgroup><col style="width:56px"><col style="width:236px"><col style="width:56px"><col style="width:94px"><col style="width:180px"><col style="width:208px"><col style="width:146px"></colgroup>
+          <thead>
+            <tr><th>표지</th><th>교재명</th><th>구분</th><th>난이도</th><th>특징</th><th>추천 포인트</th><th>상태</th></tr>
+          </thead>
+          <tbody id="book-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 추천 조합 탭 ───────────── -->
+  <section class="tabsec" id="tab-combos" role="tabpanel" hidden>
+    <h2 style="margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:-0.01em;display:flex;align-items:center;gap:8px"><svg class="glyph" aria-hidden="true"><use href="#glyph-target"/></svg>윤기 맞춤 추천 조합</h2>
+    <p style="margin:0 0 14px;color:var(--quiet);font-size:13px;line-height:1.5">교재를 누르면 상세 설명이 열리고, 아래 버튼을 누르면 그 조합 교재만 교재 탭에서 모아 볼 수 있어요.</p>
+    <div id="combo-list"></div>
+  </section>
+
+  <!-- ───────────── 공부자료 탭 ───────────── -->
+  <section class="tabsec" id="tab-archive" role="tabpanel" hidden>
+    <div class="search">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"/></svg>
+      <input id="arc-q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="공부자료 검색 (제목·키워드·요약)" aria-label="공부자료 검색">
+      <button type="button" class="clear" id="arc-q-clear" aria-label="검색어 지우기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"/></svg></button>
+    </div>
+    <div class="filters">
+      <div class="frow"><span class="flabel">분류</span><div class="chips" id="chips-acat"></div></div>
+      <div class="frow"><span class="flabel">유형</span><div class="chips" id="chips-atype"></div></div>
+    </div>
+    <div class="listmeta"><span class="cnt" id="arc-count"></span></div>
+    <div id="arc-list"></div>
+  </section>
+
+  <p class="foot">교재 70권 · 추천 조합 5개 · 공부자료 20건<br>교재 표지는 교보문고 도서 정보 기준 · 전자책: 디북패스(천재교육) / 스콘(비상교육)</p>
+</div>
+
+<div class="sheet-back" id="sheet-back"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div id="sheet-body"></div>
+</div>
+
+<script>
+/* =====================================================================
+   매일 자정 업데이트 영역 ① — ARCHIVE_DATA
+   새 공부자료는 배열 맨 앞에 추가(최신순).
+   필드: id, date, cat(한능검|국어|영어|수학|공부법), type(PDF|영상|정리글),
+        heading(짧은 제목), title(전체 제목), links[{label,url}],
+        files[공부자료/파일/...], summary[핵심 요약], keywords[#태그]
+   ===================================================================== */
+const ARCHIVE_DATA = [{"id":"20261220-1","date":"2026-12-20","cat":"한능검","type":"정리글","heading":"한능검 심화 헷갈리는 왕별 업적 정리 (삼국~조선) — 왕별 키워드 비교표 · 자주 섞는 짝","title":"한능검 심화 헷갈리는 왕별 업적 정리 (삼국~조선) — 왕별 대표 키워드 표와 자주 섞는 짝 (곰방합, 2026-11-04 업데이트)","links":[{"label":"원본 링크","url":"https://www.gombang.com/guide/korean-history-kings-achievements"}],"files":[],"summary":["한능검 왕 문제는 단서 1개로 왕을 찾고 그 왕의 다른 업적을 고르는 형식이 대부분이라, 왕마다 대표 키워드 2~3개를 묶어 기억하는 식의 정리표. 삼국 9명 → 남북국·고려 8행(발해 무왕·문왕·선왕 포함) → 조선 8명 순서.","삼국: 소수림왕(불교 수용·태학·율령), 광개토 대왕(영락·왜 격퇴), 장수왕(평양 천도 427·한성 함락 475), 근초고왕(마한 정복·고흥 『서기』), 무령왕(22담로·벽돌무덤), 성왕(사비 천도·관산성), 지증왕(국호 신라·우산국), 법흥왕(불교 공인·금관가야·건원), 진흥왕(화랑도·한강 유역·순수비).","남북국·고려: 신문왕(김흠돌의 난·국학·관료전·녹읍 폐지), 고려 태조(사심관·기인·훈요 10조), 광종(노비안검법·과거제·칭제 건원), 성종(시무 28조·12목), 공민왕(기철 숙청·쌍성총관부 수복·전민변정도감).","조선: 태종(6조 직계제·호패법·사병 혁파), 세종(훈민정음·4군 6진·공법), 세조(직전법), 성종(『경국대전』 완성·홍문관), 광해군(중립 외교·경기도 대동법), 숙종(환국·상평통보·백두산정계비), 영조(탕평비·균역법), 정조(규장각·장용영·수원 화성).","자주 섞는 짝: 6조 직계제 = 태종 시작·세조 부활 / 『경국대전』 = 세조 편찬 시작·성종 완성 / 대동법 광해군(경기도) ↔ 균역법 영조 / 불교 '수용' 소수림왕·침류왕 ↔ '공인' 법흥왕 / 강동 6주 서희(외교) ↔ 동북 9성 윤관(별무반). 페이지 위에 3문제 퀴즈가 있고 로그인 없이 무료 열람."],"keywords":["#한능검","#심화","#왕별업적","#비교표","#자주섞는짝","#삼국","#고려","#조선","#제82회대비"]},{"id":"20261220-2","date":"2026-12-20","cat":"수학","type":"PDF","heading":"중2 수학 2학기 기말고사 대비 2회 (여러 가지 사각형~확률) — 기출 101","title":"중2 수학 2학기 기말고사 대비 2회 — 24문항·45분·정답과 해설 포함 (여러 가지 사각형~확률)","links":[{"label":"원본 링크","url":"https://gichul101.com/math/g2/2-final-2/"},{"label":"PDF 직링크","url":"https://gichul101.com/files/math/g2/중2수학_2학기기말고사대비_2회.pdf"}],"files":["공부자료/파일/수학_중2-2_기말대비2회_기출101.pdf"],"summary":["12-18에 받은 1회와 같은 구성·범위(여러 가지 사각형~확률), 100점 만점(객관식 20·서술형 4), 제한시간 45분, 난이도 하 8·중 11·상 5. 단원별 문항 수: 여러 가지 사각형 2 · 도형의 닮음 5 · 닮음의 활용 6 · 피타고라스 정리 4 · 경우의 수 3 · 확률 4.","대표 문항: 직사각형 대각선 성질(01), 평행사변형이 마름모가 되는 조건(02), SSS·AA 닮음(05·06), DE∥BC와 넓이비(11), 사다리꼴의 중점 연결선(12), 직사각형 접기와 피타고라스(15), 무게중심의 넓이 삼등분(21), 좌표평면에서 AB 길이와 넓이(22), 줄 세는 경우의 수(23), 주머니 공 확률 서술형(24).","4쪽 '빠른 정답' + 4~5쪽 문항별 풀이와 서술형 채점 포인트(예: 21번 '넓이 삼등분·△AGC 18㎠·△GBD 9㎠'). 회원가입·결제 없이 무료 PDF, 개인 학습용 인쇄 자유(무단 재배포 금지)."],"keywords":["#수학","#중2복습","#기말대비","#사각형","#닮음","#피타고라스","#경우의수","#확률","#무게중심","#서술형"]},{"id":"20261220-3","date":"2026-12-20","cat":"국어","type":"PDF","heading":"국어 문법 개념 요약집 · 문법01~10 — 10단원 · 개념 152개 · 확인 144문항 (대치동 재우쌤 자료실)","title":"국어 문법 개념 요약집 · 문법01~10 — 64개 질문 묶음 · 개념 152개 · 짧은 확인 144문항 (중3·고1, 117쪽)","links":[{"label":"원본 링크","url":"https://leessaem.com/m/kor-grammar-concepts"},{"label":"PDF 직링크","url":"https://leessaem.com/pdf/kor-grammar-concepts.pdf"}],"files":["공부자료/파일/국어_문법개념요약집_대치동재우쌤.pdf"],"summary":["문법01 음운의 체계(3쪽) → 02 음운의 변동(13) → 03 형태소와 단어의 짜임(31) → 04 품사(39) → 05 어휘와 의미 관계(49) → 06 문장 성분과 구조(56) → 07 문법 표현(66) → 08 담화(77) → 09 어문 규범(83) → 10 국어의 변화와 문자(93) → 말미 비교 묶음(104) → 정답과 해설(107) → 개념 찾아보기(116).","단원마다 `단원 지도 → 핵심 질문 → 짧은 답 → 개념 카드 → 판단 순서·표(자음 체계 겹침표·10단모음 체계) → 헷갈림 주의 → 짧은 확인` 순서. 개념마다 `문법02-06` 식 번호가 붙어 찾아보기와 연결됩니다.","자주 헷갈리는 구별을 질문으로 끌어냄: 음운 변동 교체·탈락·축약·첨가, 비음화 vs 유음화(심리[심니]는 비음화), 사잇소리 현상 vs 사이시옷, 형태소·단어·어절(동생이 웃었다 = 어절 2·단어 3·형태소 5), 품사 통용, 이어진문장 vs 안은문장, 주체·객체·상대 높임, 피동 vs 사동, 훈민정음 제자 원리.","2쪽 '전체 지도'로 소리·단어·문장·담화를 먼저 잡고, 어문 규범·국어의 변화는 같은 대상을 다시 보는 관점으로 묶음. 개인 학습 열람·인쇄 무료(무단 복제·재배포·상업적 이용 금지)."],"keywords":["#국어","#문법","#음운변동","#품사","#문장성분","#형태소","#높임법","#피동사동","#훈민정음","#어문규범","#중3국어"]},{"id":"20261220-4","date":"2026-12-20","cat":"공부법","type":"영상","heading":"정유빈의 겨울방학을 위한 수학 학습전략 (EBS 중학프리미엄)","title":"정유빈의 겨울방학을 위한 수학 학습전략 (EBS 중학프리미엄, 24:17, 설명란 \"2025 EBS 중학프리미엄 학습전략 설명회\")","links":[{"label":"유튜브에서 보기","url":"https://www.youtube.com/watch?v=Emkcz0zhOJY"}],"files":[],"summary":["수학 때문에 힘들었다는 건 대개 '안 하고 스트레스 받은 시간'을 수학 공부로 착각한 것 → 그 시간을 줄이고 실제로 손으로 푸는 시간에 투자하라. 개념은 외우지 말고 이해하라(근의 공식을 외우면 계수만 바꿔도 무너짐).","수학은 흐름 과목: 순환소수(중2 1학기) → 제곱근(중3) → 허수로 이어지는 수 체계의 대서사. 곱셈 공식(전개)과 인수분해(묶어내기)는 방향만 반대일 뿐이라는 식으로 연결해서 본다.","문제는 '많이'보다 '제대로': 답지를 펼쳐 놓고 풀면 생각을 안 하게 됨. 10분 이상 손으로 고민 → 해설은 한두 줄만 보고 덮어 다시 고민. 눈으로 풀지 말고 식·그림으로 쓰기. 10분 넘게 끙끙대도 안 써 보고 있으면 딴생각 중.","고등 개념은 중학교에서 온다: 중2 2학기는 도형의 꽃(삼각형 성질·피타고라스), 중3은 전부 중요. 최근 수능 4점 문제도 '높이가 같은 삼각형은 밑변의 비 = 넓이의 비'(중1)로 접근하면 쉬웠다는 예.","성적은 가장 마지막에 오니, 먼저 '문제를 다루는 태도·느낌'이 달라지는 순간을 확인하라. 자막 전문 확인."],"keywords":["#공부법","#수학공부법","#겨울방학","#예비중3","#개념이해","#인수분해","#중2복습","#중3예습","#문제푸는법","#EBS중학프리미엄","#정유빈"]},{"id":"20261220-5","date":"2026-12-20","cat":"영어","type":"PDF","heading":"중3 영어 「글 읽기: 빈칸·순서·요약」 20문항 — 정답·해설 PDF (수학의 신호)","title":"중3 영어 「글 읽기: 빈칸·순서·요약」 시험지 — 20문항·100점·권장 30분, 정답·해설 포함 (9쪽)","links":[{"label":"원본 링크","url":"https://mathsignal.co.kr/eng/m3-09/"}],"files":["공부자료/파일/영어_중3_글읽기_빈칸순서요약_수학의신호.pdf"],"summary":["중3 영어 글 읽기(빈칸 추론·글의 순서·요약문 완성) 단원 20문항, 문항당 5점·100점, 권장 30분, 기본·보통·심화 혼합. 유형은 단답형·내용 일치·어휘 추론·대명사 지칭·빈칸 추론·요약문 빈칸·이어질 내용·문장 배열.","대표 문항: 도서관 운영시간 단답(1), 학교 축제 안내문 불일치(2), 요약문 빈칸 habit(3), earn(4), hesitated 뜻(5), it 지칭(6·8·11), hibernation(7), noise(9), choose(10), 이어질 내용(12), pollen(13), 자전거 도로 popular/convenient(14), together(15), sleep(16), (A)~(C) 배열(17), 스마트폰 interruptions·focus(18), 식사 중 휴대폰(19), 꾸준한 기타 연습 regularly·steady(20).","8~9쪽 해설에 정답 근거 문장 + 오답 이유 + 어휘 뜻이 문항별로 있고, '대명사를 바로 앞 명사로 착각', 'nectar와 pollen처럼 비슷한 말 구별', '철자·형태 조건(동사 원형·h~t)' 주의를 짚음.","회원가입·결제 없이 무료, 같은 날 같은 조건이면 같은 문제가 나오며 다른 단원(m3-01~12)도 같은 방식. (저장 PDF는 2026-12-20 00:06 KST에 생성)"],"keywords":["#영어","#중3영어","#독해","#빈칸추론","#글의순서","#요약문","#대명사","#어휘","#내신대비","#무료PDF"]},{"id":"20261219-1","date":"2026-12-19","cat":"영어","type":"PDF","heading":"중3 영어 어휘·문법 실전 대비 — 어휘표 158행·문법 12묶음·137문항 (대치동 재우쌤 자료실)","title":"중3 영어 어휘·문법 실전 대비 — 어휘표 158행 · 문법 12묶음 · 137문항 (98쪽)","links":[{"label":"원본 링크","url":"https://leessaem.com/m/eng-m3-vocab-grammar-exam"},{"label":"PDF 직링크","url":"https://leessaem.com/pdf/eng-m3-vocab-grammar-exam.pdf"}],"files":["공부자료/파일/영어_중3어휘문법실전_대치동재우쌤.pdf"],"summary":["PART 1 어휘 익히기(어휘표 158행·60문항, 3~15쪽) → PART 2 어휘 실전(12문항, 16~19쪽) → PART 3 문법 12묶음(36문항, 20~53쪽) → PART 4 어휘·문법 종합(29문항·100점: 선택형 24 + 서답형 5, 54~64쪽) → 빠른 정답표·PART별 해설(65~98쪽). 총 137문항.","어휘는 책과 표현 / 자연재해와 화산 / 도전과 선택 / 그 밖의 표현 4묶음(VA·VB·VC·VD 각 20문항)으로 품사·뜻·함께 쓰는 말·낱말 가족까지 정리.","문법 12묶음은 20쪽 '12묶음 지도'로 시작해 묶음마다 비교표 → 확인 표 → 예문 → 기초 확인 1문항 + 실전 적용 2문항: 과거완료, 수동태, 조동사+have p.p., used to·would·be used to, 지각·사역동사, to부정사·동명사, -ing 역할(동명사·현재분사·분사구문), It is…that 강조/가주어, that·what·which·where, 계속적 용법, 연결어 뒤 문장/명사, 수 일치·병렬·부분부정.","PART 4는 실전 형식 100점(서답형은 조건·단어 수 확인, 해설에 인정 범위·자주 나오는 오답 표). 개인 학습 열람·인쇄 무료(무단 복제·재배포·상업적 이용 금지)."],"keywords":["#영어","#중3영어","#어휘","#문법","#실전문제","#서답형","#과거완료","#수동태","#조동사havep.p.","#분사구문","#관계대명사","#내신대비"]},{"id":"20261219-2","date":"2026-12-19","cat":"수학","type":"PDF","heading":"중2 수학 2학기 자주 하는 착각 워크북 — 7단원 28문제 (피어남)","title":"중2 수학 2학기 자주 하는 착각 워크북 — 7단원 28문제 · 한 줄 정리·확인 OX 수록 (A4 19쪽)","links":[{"label":"원본 링크","url":"https://orot.it.kr/exam/workbook/middle-2-math-2"},{"label":"PDF 직링크","url":"https://orot.it.kr/workbooks/m2-2-v1.pdf"}],"files":["공부자료/파일/수학_중2-2_자주하는착각워크북_피어남.pdf"],"summary":["단원은 삼각형의 성질(1~4번) → 사각형의 성질(5~8) → 도형의 닮음(9~12) → 평행선과 선분의 길이의 비(13~16) → 피타고라스 정리(17~20) → 경우의 수(21~24) → 확률(25~28). 단원마다 4문제씩 28문제, 문제 쪽 다음에 정답·풀이 쪽이 번갈아 나옴.","문제마다 `멈춤 · 자주 하는 착각` → `풀이` → `한 줄 정리` → `확인 OX` 순서(OX 정답은 19쪽). 착각 예: '이등변삼각형은 두 밑각만 같다', '외심과 내심을 바꿔 쓴다', '평행사변형 두 대각선이 수직이라 본다', '닮음비 2:3이면 넓이비도 2:3', '구별되는 두 주사위의 (1,4)와 (4,1)을 같은 경우로 센다', '확률이 1보다 커도 그대로 답으로 쓴다'.","19쪽에 피어남 앱(뿌리학습) 소개·15일 무료 체험 안내가 있으나 워크북 자체는 가입 없이 무료 PDF로 받을 수 있고 학교·학원·공부방·자습용 인쇄·복사 허용(내용 수정·판매 금지). 교육부 고시 제2022-33호 [별책 8] 성취기준에 맞춰 제작."],"keywords":["#수학","#중2복습","#도형의성질","#삼각형의성질","#사각형의성질","#닮음","#피타고라스","#경우의수","#확률","#자주하는착각","#OX"]},{"id":"20261219-3","date":"2026-12-19","cat":"한능검","type":"영상","heading":"최태성TV '도전★별채우기(심화/기본)' 재생목록 — 2026 개정 심화 2~40강 무료","title":"도전★별채우기(심화/기본) — 최태성TV 공식 재생목록(476개 영상), 2026 개정 심화 2강~40강 39편 수록","links":[{"label":"유튜브에서 보기","url":"https://www.youtube.com/playlist?list=PLE7ogCa1_I6vHivgzN6E_-xUkzvl8uRiS"},{"label":"유튜브에서 보기","url":"https://www.youtube.com/watch?v=HHOqkXMB9lM"}],"files":[],"summary":["재생목록 앞 39편이 [별채우기심화26] 시리즈(2강 선사 시대 ~ 40강 현대 경제 발전과 통일 정책): 10개월 전 공개, 설명란에 \"개정 내용 반영! 별채우기 NEW 버전\". 이어서 [별채우기기본26] 2~30강, 2025년 심화·기본 편이 같은 재생목록에 이어짐(총 476개 영상, 조회 334만).","강의 한 편이 2~4분 내외라, 하루 1강을 본 뒤 전날 등록한 `한능검_최태성별채우기심화_요약.pdf`(2~40강 빈칸 2,223개)의 해당 강 쪽을 가려 답하는 식으로 1:1로 붙여 쓸 수 있음.","3강은 「여러 나라의 성장」 — 사용자가 3강부터 진행 중이라 바로 이어볼 수 있음. 설명란: \"눈으로 보는 한능검 심화 기출 선지 별채우기\", \"반복 또 반복… 문장을 씹어드세요\".","재생목록·영상 모두 로그인 없이 무료 시청 가능."],"keywords":["#한능검","#심화","#별채우기","#최태성","#도전별채우기","#무료인강","#유튜브","#제82회대비","#3강"]},{"id":"20261219-4","date":"2026-12-19","cat":"공부법","type":"영상","heading":"활짝 꽃피울 영어를 위한 튼튼한 뿌리 내리기 (2026 중학 학습전략 설명회 · 이가현)","title":"2026 중학 학습전략 설명회(2025.12.13) 이가현의 활짝 꽃피울 영어를 위한 튼튼한 뿌리 내리기","links":[{"label":"유튜브에서 보기","url":"https://www.youtube.com/watch?v=hab3aFTBKEk"}],"files":[],"summary":["겨울방학(시험 끝난 12월~2월, 중3은 11월~2월)을 \"시험과 상관없이 자기 페이스로 공부할 수 있는 최고의 성장 기회\"로 보고, 중학교 때 놓치면 안 되는 영어 세 뿌리로 단어 · 문법 · 독해를 제시.","단어: 가장 중요. 단어장 고르기 기준은 10개 중 3개 아는 수준(3:7). 어제 외운 단어가 오늘 안 나오는 건 정상 → 반복·누적. 단어집은 최소 2~3번 보고, 끝나면 새 단어집으로 '이전 30% + 새 70%'를 섞어 외우기. 눈으로 보고 + 손으로 쓰고 + 입으로 말하기, 테스트 필수.","문법: 단순 암기가 아니라 문장을 정확히 읽고 쓰기 위한 도구. 세세한 암기보다 큰 틀을 중학교 졸업 전에 한 번 내 노트에 그림처럼 정리. 교재는 한 시리즈를 끝까지.","독해: 강의를 적극 활용하되 순서는 지문 먼저 읽기 → 문제 풀기 → 형광펜·모르는 단어 체크 → 배운 문법 찾기 → 강의로 끊어 읽기·단어 확인 → 모든 문장 이해 뒤 글 전체의 메시지 생각. 고1 3월 모의고사 빈칸 문제 지문으로 고등 영어의 벽을 미리 보여 줌."],"keywords":["#공부법","#영어공부법","#겨울방학","#예비중3","#중학영어","#단어","#문법","#독해","#EBS중학프리미엄","#이가현"]},{"id":"20261219-5","date":"2026-12-19","cat":"영어","type":"PDF","heading":"교육부 지정 중·고등 영어단어 1,800개 + 시험지 (크레버스 공식블로그)","title":"교육부 지정 중·고등 영어단어 1,800개 (2022 교육과정 개정 반영) — 단어장·뜻 빼기 시험지 PDF 2종","links":[{"label":"원본 링크","url":"https://m.blog.naver.com/creverse_official/223259143384"}],"files":["공부자료/파일/영어_교육부지정_중고등필수단어1800.pdf","공부자료/파일/영어_교육부지정_중고등필수단어1800_시험지.pdf"],"summary":["교육부 고시 제2022-33호(2022.12.22) 별책14 영어과 교육과정의 중·고등 권장 어휘 1,800개를 번호순(1 abandon → 1800 zone)으로 담은 표. `번호 / 영어단어 / 뜻` 3열, 한 쪽에 약 44~48개(텍스트로 1~1800번 전부 확인).","따로 있는 `_시험지` PDF는 같은 38쪽 구성에서 '뜻' 칸이 비어 있어 그대로 출력해 뜻 쓰기 테스트로 쓸 수 있음.","블로그에 \"영어 공부를 위해 자유롭게 사용하셔도 됩니다\"라고 명시. 고1 어휘로 이어지는 기본 단어를 겨울방학에 매일 30~50개씩 나눠 외우기 좋음."],"keywords":["#영어","#영단어","#중학영단어","#고등기초어휘","#1800단어","#교육부지정","#단어시험지","#겨울방학암기"]},{"id":"20261218-1","date":"2026-12-18","cat":"국어","type":"PDF","heading":"독서(비문학) 개념 요약집 · 문장·문단 읽기부터 선택지 판단까지 (대치동 재우쌤 자료실)","title":"독서 개념 요약집 — 비문학 핵심 개념 52개 · 8단원 · 확인 문항 52개 (중3·고1, 94쪽)","links":[{"label":"원본 링크","url":"https://leessaem.com/m/kor-reading-concepts"},{"label":"PDF 직링크","url":"https://leessaem.com/pdf/kor-reading-concepts.pdf"}],"files":["공부자료/파일/국어_독서개념요약집_대치동재우쌤.pdf"],"summary":["독서01~02 문장·문단 읽기 → 03~05 설명·논의 구조 → 06~07 추론·평가 → 08 문제 적용의 4층 구조로 개념 52개를 쌓은 요약집. 개념마다 확인 문항 1개(총 52문항)와 판단 3분류(맞음·틀림·근거 부족) 표시가 붙어 있음.","자주 헷갈리는 짝을 구별 기준으로 맞세움: 화제 vs 중심 내용, 요약 4규칙(삭제·선택·일반화·재구성), 상하 관계 vs 전체·부분 관계, 분류·구분·분석, 반론 vs 부분 수용, 사실적 읽기 vs 추론적 읽기, 연역 vs 귀납, 내적 준거 vs 외적 준거.","08단원은 선택지를 대상·서술·조건·범위 조각으로 쪼개 지문과 대조하는 훈련 — '같은 낱말이 있으면 맞는 선지'가 아니라는 판단법을 잡아 줌.","활용 순서: 2쪽 '독서 전체 지도' → 개념별 질문에 먼저 답하기 → 표·도식 → 확인 문항 → 83~85쪽 연결 확인 8문항 → 86쪽 혼동 개념 비교표·87쪽 개념 찾아보기 → 88~94쪽 정답과 해설.","개인 학습 열람·인쇄 무료(무단 복제·재배포·상업적 이용 금지)."],"keywords":["#국어","#비문학","#독서","#중심내용","#요약","#설명방법","#추론","#평가","#선택지판단"]},{"id":"20261218-2","date":"2026-12-18","cat":"수학","type":"PDF","heading":"중2 수학 2학기 기말고사 대비 1회 (여러 가지 사각형~확률) — 기출 101","title":"중2 수학 2학기 기말고사 대비 1회 — 24문항·45분·정답과 해설 포함","links":[{"label":"원본 링크","url":"https://gichul101.com/math/g2/2-final-1/"},{"label":"PDF 직링크","url":"https://gichul101.com/files/math/g2/중2수학_2학기기말고사대비_1회.pdf"}],"files":["공부자료/파일/수학_중2-2_기말대비1회_기출101.pdf"],"summary":["범위 여러 가지 사각형 ~ 확률, 100점 만점(객관식 20·서술형 4), 제한시간 45분. 단원별 문항 수: 여러 가지 사각형 2 · 도형의 닮음 5 · 닮음의 활용 6 · 피타고라스 4 · 경우의 수 3 · 확률 4, 난이도 하 8·중 11·상 5.","1번 마름모 대각선 성질(옳지 않은 것), 2번 사다리꼴 대각선 교점 넓이, 3번 닮음비 3:4, 5번 ∠A=90° 삼각형에서 피타고라스 응용처럼 중2 2학기 서술형 단골 유형이 그대로 들어 있음.","회원가입·결제 없이 PDF 바로 내려받아 인쇄 가능. 같은 사이트에 2~5회와 단원평가(확률·도형의 성질 등)가 같은 형식으로 있어 겨울방학 중2 복습을 회차별로 이어 풀기 좋음."],"keywords":["#수학","#중2복습","#도형의성질","#사각형","#닮음","#피타고라스","#경우의수","#확률","#서술형"]},{"id":"20261218-3","date":"2026-12-18","cat":"한능검","type":"PDF","heading":"최태성 별채우기 심화 요약 (2강~40강 · 빈칸 2,223개)","title":"[최태성 별채우기 심화] 2강 선사시대 ~ 40강 현대(경제 발전과 통일 정책) 빈칸 요약 28쪽","links":[{"label":"원본 링크","url":"https://m.blog.naver.com/suns_life/223125088513"}],"files":["공부자료/파일/한능검_최태성별채우기심화_요약.pdf"],"summary":["2강 선사시대부터 40강 현대까지 39개 강의를 강별 제목으로 나눠 놓아, 무료 인강(최태성TV '도전★별채우기')과 1:1로 붙여 쓸 수 있는 요약본. 별(★) 빈칸이 2,223개이고 각 문장 끝에 정답이 붙어 있음.","시대 순서: 선사 → 여러 나라의 성장 → 고대(삼국·가야·통일 신라·발해·경제사회·문화) → 고려(정치·외교·경제·문화) → 조선 전기·후기(정치·조직·외교·경제·사회·문화) → 개항기(대원군~대한 제국·국권 피탈·경제·문화) → 일제 강점기(통치·1910년대·1920년대·1930년대 이후 저항) → 현대(광복~6·25·민주화·경제·통일).","빈칸이 고유명사·연도·용어 한 곳에만 걸려 있어(예: '고국천왕은 빈민 구제를 위해 ★★법을 실시' → 진대법) 기출 선지의 핵심 단어 암기용으로 바로 쓸 수 있음.","읽는 법: 강의 한 편 들으며 해당 쪽 빈칸을 가리고 답하기 → 틀린 ★만 표시 → 시험 전에는 표시된 ★만 회독. 개인 학습·인쇄용으로만 쓰고 수정·재배포는 금지(정리한 사람이 명시)."],"keywords":["#한능검","#심화","#시대별흐름","#빈칸암기","#별채우기","#최태성","#제82회대비"]},{"id":"20261218-4","date":"2026-12-18","cat":"공부법","type":"영상","heading":"머릿속에 자동으로 정리되는 역사공부법 (이다지 선생님 1부)","title":"머릿속에 자동으로 정리되는 역사공부법. (이다지 선생님 1부)","links":[{"label":"유튜브에서 보기","url":"https://www.youtube.com/watch?v=JmVsv07OZcQ"}],"files":[],"summary":["역사는 '원리를 적용하는' 과목이 아니라 원인을 알아야 하는 과목 — 암기만 하면 안 되고 원인→결과 연결고리를 만들어야 머리에 남는다는 것이 뼈대.","목차(뼈대) 먼저, 세부는 나중. 개화기를 예로 '이양선 → … → 경술국치'까지 굵직한 사건을 원인·결과로 먼저 이어 놓고, 갑신정변 14개조 정강·갑오개혁 1·2차 같은 세부는 그다음에 살을 붙임. 세부부터 파면 흥미와 흐름을 동시에 잃는다고 지적.","중심부 80%를 먼저, 주변부는 나중 — 출제가 몰리는 중심(예: 베트남)을 단단히 한 뒤 주변국·지역사로 넓혀야 공부량이 폭발하지 않음.","한능검 특유의 함정 두 가지: ① 시험이 여러 번이라 '다음에 보지' 하며 기한이 무한정 늘어남 → 짧게 기간을 정해(예: 2주) 기본 강의를 빠르게 + 기출 반복, ② '단군은 안다'식 아는 것 같은 착각 → 독학으로 무작정 외우기보다 기본 강의로 배경·흐름을 먼저 잡기.","단권화는 기출 표현 그대로, 기출은 많이 풀어 문제 자체를 외우기보다 사료·선택지를 해체해 패턴별로 분류하고 왜 정답인지 문장 구조를 바꿔 확인. 복습은 머리에 안 들어온 부분만 포스트잇으로 표시."],"keywords":["#공부법","#한능검","#역사공부법","#흐름학습","#원인과결과","#기출분석","#단권화","#이다지"]},{"id":"20261218-5","date":"2026-12-18","cat":"국어","type":"PDF","heading":"어휘와 의미 관계편 · 고유어·한자어·외래어 (대치동 재우쌤 자료실)","title":"어휘와 의미 관계편 — 어휘의 체계와 양상·의미 관계·의미의 측면·의미 변화, 60문항 (중3·고1, 83쪽)","links":[{"label":"원본 링크","url":"https://leessaem.com/m/kor-grammar-apply-vocab"},{"label":"PDF 직링크","url":"https://leessaem.com/pdf/kor-grammar-apply-vocab.pdf"}],"files":["공부자료/파일/국어_어휘와의미관계_대치동재우쌤.pdf"],"summary":["중3·고1 국어의 어휘 파트를 12개 묶음(S1~S4) 으로 정리: S1 어휘의 갈래·유의어, S2 반의어·상하 관계, S3 부분·전체 관계·다의어/동음이의어, S4 의미의 측면·관용어·속담·의미 변화(확대·축소·이동).","문항은 60개(선택형 30 + 서답형 30) 로, O/X 판단·반례 쓰기·잘못된 설명 고치기·표 채우기·사전 자료 읽기까지 있어 내신 서술형 대비에 맞춰져 있음.","판별 순서가 명시돼 있어 유용: 반의어는 '공통 기준'부터 확인(상보·정도·방향), 다의어/동음이의어는 사전 위첨자(다리1·다리2)와 「1」「2」 표기로 구별, 상하 관계와 부분·전체는 '한 종류이다'/'한 부분이다' 문장에 넣어 확인.","2쪽 개념 지도 → 62쪽 정답 한눈표 → 63~82쪽 선지별 O/X 해설과 '과정 한 줄' → 83쪽 개념ID 문항 연결표. 개인 학습 열람·인쇄 무료(재배포·상업적 이용 금지)."],"keywords":["#국어","#어휘","#고유어","#한자어","#외래어","#유의어","#반의어","#다의어","#관용어","#속담","#의미변화","#중3국어"]},{"id":"20261217-1","date":"2026-12-17","cat":"한능검","type":"PDF","heading":"제81회 한국사능력검정시험 심화 문제지 및 정답표","title":"제81회 한국사능력검정시험 심화 문제지 및 정답표 (국사편찬위원회 시험자료실)","links":[{"label":"국사편찬위 자료실","url":"https://www.historyexam.go.kr/pst/view.do?bbs=dat&pst_sno=1000030168"},{"label":"국사편찬위 자료실","url":"https://www.historyexam.go.kr/pst/list.do?bbs=dat"}],"files":["공부자료/파일/한능검_제81회_심화_문제지.pdf","공부자료/파일/한능검_제81회_심화_정답표.pdf"],"summary":["2026-11-28 시행된 가장 최근 회차(81회) 심화 기출. 50문항 100점(1점 10문항·2점 30문항·3점 10문항) 구성.","국사편찬위 공식 공개 자료라 로그인·결제 없이 문제지와 정답표를 바로 내려받을 수 있음. 자료실에는 최근 15개 회차가 같은 방식으로 올라와 있어 82회 대비 반복 학습용으로 계속 쓸 수 있음.","정답표에 문항수·배점 분포표와 답지 번호별 빈도표가 같이 있어, 실전처럼 시간 재고 푼 뒤 배점별 시간 배분을 점검하는 데 바로 쓸 수 있음."],"keywords":["#한능검","#심화","#기출","#81회","#제82회대비","#시간배분"]},{"id":"20261217-2","date":"2026-12-17","cat":"국어","type":"PDF","heading":"문학 개념 요약 · 시·소설·극·수필 (대치동 재우쌤 자료실)","title":"문학 개념 요약 · 시·소설·극·수필 — 개념 342개 · 확인 문항 61개 · 고전 어휘 사전","links":[{"label":"원본 링크","url":"https://leessaem.com/m/kor-lit-concepts"},{"label":"PDF 직링크","url":"https://leessaem.com/pdf/kor-lit-concepts.pdf"}],"files":["공부자료/파일/국어_문학개념요약_대치동재우쌤.pdf"],"summary":["시01~10 · 소설01~08 · 극01 · 수필01, 20개 단원에 문학 개념 342개 + 확인 문항 61개를 한 권으로 정리한 요약집(중3~고2 대상).","단원마다 `핵심 질문 → 한눈에(도식) → 개념 카드 → 헷갈림 → 짧은 확인` 순서라 개념 사이 관계부터 잡고 문제로 확인하게 되어 있음.","반어/역설, 공감각적 이미지/복합 감각적 이미지, 4가지 시점, 독백/방백처럼 자주 섞는 개념을 구별 기준으로 맞세워 놓은 '헷갈림' 상자가 핵심.","부록: 고전 어휘 사전(73쪽) · 다시 비교하기 표(78쪽) · 정답과 해설(80쪽). 개인 학습 열람·인쇄 무료(무단 복제·재배포·상업적 이용 금지)."],"keywords":["#국어","#문학개념어","#시","#소설","#극","#수필","#고전어휘","#시점","#표현법"]},{"id":"20261217-3","date":"2026-12-17","cat":"영어","type":"PDF","heading":"영어 개념 요약집 · 문법 24단원 (대치동 재우쌤 자료실)","title":"영어 개념 요약집 · 문법 24단원 (중2·중3·고1, 110쪽)","links":[{"label":"원본 링크","url":"https://leessaem.com/m/eng-concept-summary"},{"label":"PDF 직링크","url":"https://leessaem.com/pdf/eng-concept-summary.pdf"}],"files":["공부자료/파일/영어_문법개념요약집_대치동재우쌤.pdf"],"summary":["중학~고1 영문법 전체를 8영역 24단원으로 묶은 총정리. 1쪽 '한 문장이 자라는 길' 전체 지도로 Ⅰ~Ⅷ 영역이 문장의 어느 부분인지 먼저 잡음.","모든 예문에 S·V·O·C·M 표시 + 덩어리 괄호 + 우리말 해석이 붙어 있어 1~5형식·준동사·절의 연결을 문장 단위로 확인 가능.","'함께 보기' 영역에서 `-ing / p.p. / to / that / what·which·who / it`처럼 모양이 같은 말을 판별 흐름으로 다시 비교 → 중학 문법 총정리와 고1 어법 예습을 한 파일로 처리.","정답과 해설 103쪽~, 찾아보기 110쪽. 개인 학습 열람·인쇄 무료(재배포·상업적 이용 금지)."],"keywords":["#영어","#영문법총정리","#1~5형식","#준동사","#관계사","#가정법","#분사","#내신대비"]},{"id":"20261217-4","date":"2026-12-17","cat":"수학","type":"정리글","heading":"예비 중3 겨울방학, 수학은 어디부터 볼까요 (아인매스)","title":"예비 중3 겨울방학, 수학은 어디부터 볼까요 — 중1·중2에서 다시 볼 단원과 중3 첫 단원","links":[{"label":"원본 링크","url":"https://ainmath.com/picks/pre-middle3-winter/"}],"files":[],"summary":["중3 1학기 5단원 중 3단원이 식을 전개·인수분해하는 일이라 '중2 식의 계산'을 가장 먼저, 가장 길게 보라고 순서를 정해 줌. 그다음 피타고라스 정리 → 일차함수 → 순환소수·소인수분해는 짧게.","흔한 실수를 콕 집어 줌: (x⁴)²과 x⁴×x² 혼동, (x+5)² = x²+25로 쓰는 실수, 빗변 표시 없이 7²+25²을 계산하는 실수, 기울기를 x증가량÷y증가량(3÷6)으로 뒤집는 실수.","중3 예습은 '제곱근과 실수' 첫 부분만 미리 읽기 — 36의 제곱근은 ±6, √36은 6 하나라는 구별이 이차방정식 해 실수로 이어진다고 짚음.","각 단원마다 해당 개념 페이지 링크(중2 식의 계산·피타고라스·일차함수, 중1 소인수분해, 중3 제곱근·인수분해·이차방정식)가 붙어 있어 복습·예습을 바로 이어갈 수 있음."],"keywords":["#수학","#예비중3","#겨울방학","#중2복습","#식의계산","#피타고라스","#일차함수","#제곱근","#인수분해"]},{"id":"20261217-5","date":"2026-12-17","cat":"공부법","type":"영상","heading":"내신대비 이것만 기억하세요 무조건 성적 오릅니다. (최이권쌤의 진로진학연구소)","title":"내신대비 이것만 기억하세요 무조건 성적 오릅니다.","links":[{"label":"유튜브에서 보기","url":"https://www.youtube.com/watch?v=Jba354POYjM"}],"files":[],"summary":["진로진학 상담 교사 출신 강사가 정리한 내신 실전법. 중학생은 시험 4주 전부터: 1주 개념 → 2주 유형 문제 → 3~4주 기출·오답 순서(거꾸로 하거나 벼락치기하면 무너진다고 못 박음).","기본은 학교 수업 필기 + 교과서(학교 시험은 교과서에서 90% 이상 출제)이고, 자습서·평가문제집은 각 1권만. 선생님 출제 스타일 파악과 수행평가 준비를 같이 강조.","과목별: 국어는 지문·수업 프린트·서술형 예상 문제 암기, 영어는 교과서 본문 암기와 빈칸·해석, 수학은 반드시 개념 → 기본 → 유형 → 심화 순서, 사회·역사는 타임라인·지도와 키워드 노트.","시간 배분 예시: 평일 2~3시간(수학 40분·영어 30분·국어 30분·사과 30분·수행/오답), 주말 5~8시간. 5단(오답) 노트는 수학만이 아니라 정과목 전체."],"keywords":["#공부법","#내신","#시험4주계획","#오답노트","#교과서중심","#수행평가","#시간배분"]}];
+
+/* =====================================================================
+   윤기 맞춤 추천 조합 (COMBOS) · 교재 카탈로그 (BOOKS_DATA)
+   ===================================================================== */
+const COMBOS = [{"id":"c-korean","num":"①","name":"국어 문법·독해 심화 조합","desc":"국어 90~100점·문법 심화 희망 — 지금 진행 중인 자이스토리에 문법 심화와 비문학, 내신 기본서를 얹은 5권.","items":[{"b":"ko-jai-munhak-3","why":"지금 진행 중 — 하루 1~2작품씩 23일 완성"},{"b":"ko-jai-eohwi-2","why":"문학 독해와 짝지어 어휘력 보강 (중2~3 대상)"},{"b":"ko-tteomeokneun","why":"문법 90점대를 100점으로 — 그림·표로 정리하는 문법 심화"},{"b":"ko-snuma-bimunhak-3","why":"겨울방학 계획에 넣은 비문학 독해력 보강"},{"b":"ko-checkcheck-31","why":"3-1 내신 대비 — 교과서 지문과 출제 예상 문제"}]},{"id":"c-english","num":"②","name":"영어 기본기 탄탄 조합","desc":"영어 84점·기본기 위주 — 문법을 빠르게 정리하고 어휘·독해를 쌓아 올린 뒤 내신 교과서로 마무리하는 4권.","items":[{"b":"en-baropuneun-3","why":"디북패스로 LEVEL 3 문법을 빠르게 정리"},{"b":"en-neungnyul-voca","why":"겨울방학 계획의 중등 고난도 어휘 — 매일 30개"},{"b":"en-readingtutor-1","why":"겨울방학 계획 1단계 독해 — 지문·어휘·구문 한 번에"},{"b":"en-checkcheck-31","why":"3-1 내신 대비 — 교과서 본문·어휘·서술형"}]},{"id":"c-math","num":"③","name":"수학 선행·내신 밸런스 조합","desc":"수학 82점·학원 병행 — 개념(개념쎈) → 유형(쎈) → 응용(개념+유형 파워) → 심화(일품)로 올라가고 내신서로 마무리하는 5권.","items":[{"b":"ma-gaenyeom-ssen","why":"겨울방학 계획의 개념서 — 이해 위주로 3-1 선행"},{"b":"ma-ssen","why":"개념 후 유형 3,000여 문제 — 학원 진도와 병행"},{"b":"ma-gaenyeom-power","why":"개념+유형으로 응용까지 — 학원 숙제 사이 보충"},{"b":"ma-ilpum","why":"중상~심화 — 82점에서 90점대로 올리는 심화 문제"},{"b":"ma-checkcheck-31","why":"3-1 내신 대비 — 시험 전 출제 예상 문제"}]},{"id":"c-scihis","num":"④","name":"과학·역사 내신 집중 조합","desc":"과학 98·역사 95 — 겨울방학에는 0시간이어도 시험 4주 전에 바로 꺼내 쓰는 과학·역사 내신 4권.","items":[{"b":"sc-otu-31","why":"과학 98점 유지 — 개념·탐구·문제를 한 권으로"},{"b":"sc-checkcheck-31","why":"오투와 짝지을 내신 문제서 (디북패스 전자책)"},{"b":"hi-hankkeut-21","why":"역사 2-1(2027) 흐름 정리 — 한능검과 시너지"},{"b":"hi-wanja-pick-22","why":"기출픽으로 실전 감각 — 시험 4주 전 기출 풀이"}]},{"id":"c-dbook","num":"⑤","name":"아이패드 디북패스 알뜰 조합","desc":"월 11,900원 디북패스 하나로 천재 체크체크 국·영·수·과·역 + 바로 푸는 영문법 + 최고수준·유형체크 N제를 전자책으로. 부족한 비상/신사고 교재만 스콘 낱권이나 종이책으로 골라요.","items":[{"b":"ko-checkcheck-31","why":"디북패스 — 국어 3-1 교과서편"},{"b":"en-checkcheck-31","why":"디북패스 — 영어 3-1"},{"b":"ma-checkcheck-31","why":"디북패스 — 수학 3-1"},{"b":"sc-checkcheck-31","why":"디북패스 — 과학 3-1"},{"b":"hi-checkcheck-21","why":"디북패스 — 역사 2-1"},{"b":"en-baropuneun-3","why":"디북패스 — 바로 푸는 영문법 LEVEL 3"},{"b":"ma-choegosujun","why":"디북패스 — 최고수준 수학 3-1 (심화)"},{"b":"ma-yuhyeongcheck","why":"디북패스 — 유형체크 N제 3-1"}]}];
+const BOOKS_DATA = [{"id":"ko-checkcheck-31","name":"체크체크 교과서편 국어 3-1 (천재 노미숙)","pub":"천재교육","isbn":"9791125967279","subj":"국어","kind":"내신","diff":"중","types":["개념서","유형서","기출서"],"ebook":"디북패스","feature":"천재(노미숙) 3-1 교과서 전 지문 분석 + 출제 예상 문제","detail":"교과서 전 지문의 핵심을 한눈에 정리하고 출제 예상률 높은 단계별 문제·서술형까지 담은 내신 대비서. 천재(노미숙) 3-1 교과서에 맞춘 구성.","tip":"3월 첫 시험 전 교과서 지문을 빠르게 훑고 문제로 확인하는 기본서. 아이패드 디북패스로 바로 열 수 있어요.","cover":"covers/ko-checkcheck-31.jpg","combos":["c-korean","c-dbook"],"hot":true},{"id":"ko-hankkeut-31","name":"한끝 중등 국어 3-1 교과서편 (2027)","pub":"비상교육","isbn":"9791176831789","subj":"국어","kind":"내신","diff":"중","types":["개념서","유형서"],"ebook":"스콘","feature":"교과서 본문 꼼꼼 분석 + 3단계 서술형 + 중간·기말 모의고사","detail":"교과서 지문 분석과 활동 예시 답안, 소단원·대단원 평가, 3단계 서술형, 중간·기말 모의고사로 내신을 한 권에 잡는 교과서편. 2027학년도 22개정 신간.","tip":"체크체크와 번갈아 풀거나 시험 4주 전 서술형 대비용으로. 2027 신간은 교과서 저자판(노미숙/박현숙 등)을 꼭 확인하세요.","cover":"covers/ko-hankkeut-31.jpg","combos":[],"hot":false},{"id":"ko-jaseupseo-31","name":"중학교 국어 3-1 자습서 (노미숙)","pub":"천재교육","isbn":"9791125949855","subj":"국어","kind":"내신","diff":"중","types":["개념서","기출서"],"ebook":"종이책","feature":"교과서 전 지문 해설 + 활동 답안 — 가장 꼼꼼한 교과서 해설서","detail":"천재(노미숙) 국어 3-1 교과서를 그대로 따라가며 지문 해설과 활동 예시 답안을 제공하는 자습서. 교과서를 학교에 두고도 집에서 복습할 수 있어요.","tip":"국어 90점대를 유지하는 데 가장 가까운 1권. 수업 진도만큼만 나눠 읽어도 교과서 내용이 머리에 남아요.","cover":"covers/ko-jaseupseo-31.jpg","combos":[],"hot":false},{"id":"ko-pyeongga-31","name":"중학교 국어 3-1 평가문제집 (노미숙)","pub":"천재교육","isbn":"9791125949862","subj":"국어","kind":"내신","diff":"중","types":["기출서","유형서"],"ebook":"종이책","feature":"교과서 단원별 학교 시험 예상 문제 + 서술형","detail":"교과서 내용을 확인하는 단원 평가와 학교 시험 형식의 문제를 담은 평가문제집. 자습서와 짝을 이루는 문제 중심 교재예요.","tip":"자습서로 개념을 본 뒤 평가문제집으로 바로 확인하는 2권 세트로 쓰면 좋아요.","cover":"covers/ko-pyeongga-31.jpg","combos":[],"hot":false},{"id":"ko-naesin100","name":"내신 100 중등 국어 3-1 기출문제집 (천재 노미숙)","pub":"학문","isbn":"9791191312232","subj":"국어","kind":"내신","diff":"중","types":["기출서"],"ebook":"종이책","feature":"전국 중학교 기출 유형 분석 — 핵심요점 → 기출 → 서술형","detail":"전국 중학교 기출문제를 출제 유형별로 분류한 내신 기출문제집. 핵심요점·핵심체크·단원별 문제·보충심화 서술형·대단원 모의고사 순서로 구성.","tip":"시험 2~3주 전 실전 점검용. 교과서와 체크체크로 개념을 잡은 뒤 몰아서 풀어요.","cover":"covers/ko-naesin100.jpg","combos":[],"hot":false},{"id":"ko-tteomeokneun","name":"떠먹는 국어문법: 언어 (2027)","pub":"쏠티북스","isbn":"9791192967455","subj":"국어","kind":"비내신","diff":"중상","types":["개념서","문법서"],"ebook":"종이책","feature":"문법을 그림·표로 떠먹여 주는 문법 입문서 (2027 개정)","detail":"국어문법 '언어' 영역을 만화와 표로 쉽게 풀어낸 문법 기본서. 2027 개정판으로 최신 출제 경향을 반영했어요.","tip":"국어 90~100점·문법 심화를 원한다면 딱 맞는 다음 단계. 아카이브의 문법 개념 요약집과 같이 보면 좋아요.","cover":"covers/ko-tteomeokneun.jpg","combos":["c-korean"],"hot":true},{"id":"ko-gaenyeom-go","name":"개념있는 국어문법 [고등편] (2026)","pub":"지학사","isbn":"9788905057176","subj":"국어","kind":"비내신","diff":"심화","types":["개념서","문법서"],"ebook":"종이책","feature":"고등 문법 전 범위를 체계적으로 정리한 개념서","detail":"음운·형태·문장·담화·어문 규범 등 고등 국어문법 전 범위를 개념 정리와 확인 문제로 다루는 지학사 대표 문법 교재.","tip":"떠먹는 문법을 마친 뒤 고1 내신·학평 문법까지 내다볼 때 이어 풀면 좋아요.","cover":"covers/ko-gaenyeom-go.jpg","combos":[],"hot":false},{"id":"ko-gaenyeom-jung","name":"개념있는 중학 국어문법 (2026)","pub":"지학사","isbn":"9788905046996","subj":"국어","kind":"비내신","diff":"중상","types":["개념서","문법서"],"ebook":"종이책","feature":"중학 문법 전 범위 개념 + 문제 — 고등 문법의 토대","detail":"중학교 국어문법의 모든 단원을 개념 설명과 문제 풀이로 정리한 교재. 문법 기본기를 다지고 고등편으로 넘어가는 징검다리예요.","tip":"문법이 처음부터 흔들리거나 중학 범위를 한 번에 정리하고 싶을 때 권해요.","cover":"covers/ko-gaenyeom-jung.jpg","combos":[],"hot":false},{"id":"ko-ppajak-munbeop","name":"빠작 중학 국어 문법","pub":"동아출판","isbn":"9788900492835","subj":"국어","kind":"비내신","diff":"중","types":["개념서","문법서"],"ebook":"종이책","feature":"중학 문법 핵심을 빠르게 훑는 문법 기본서 (22개정)","detail":"중학 국어 문법을 영역별 핵심 정리와 문제로 구성한 빠작 문법 편. 2022 개정 교육과정을 반영했어요.","tip":"중학 문법을 빠르게 1회독할 때. 부담 없이 문법 감각을 살리는 데 좋아요.","cover":"covers/ko-ppajak-munbeop.jpg","combos":[],"hot":false},{"id":"ko-ppajak-bimunhak-3","name":"빠작 중학 국어 비문학 독해 3","pub":"동아출판","isbn":"9788900476712","subj":"국어","kind":"비내신","diff":"중","types":["독해서"],"ebook":"종이책","feature":"인문·사회·과학·기술·예술 지문 + 지문 분석·배경지식","detail":"5개 분야 지문을 비문학 독해의 기본 원리(지문 분석)와 어휘·배경지식과 함께 다루는 빠작 비문학 독해 3단계.","tip":"비문학이 약하면 숨마주니어 비문학과 함께 하루 2지문씩 풀어 봐요.","cover":"covers/ko-ppajak-bimunhak-3.jpg","combos":[],"hot":true},{"id":"ko-ppajak-munhak-3","name":"빠작 중학 국어 문학 독해 3","pub":"동아출판","isbn":"9788900476798","subj":"국어","kind":"비내신","diff":"중","types":["독해서"],"ebook":"종이책","feature":"현대시·고전시가·소설·극 갈래별 문학 독해 3단계","detail":"갈래별 문학 작품을 읽고 문학 개념어와 독해 원리를 함께 익히는 문학 독해 교재예요.","tip":"자이스토리 문학 독해와 병행하면 문학 갈래별 감각이 빨리 잡혀요.","cover":"covers/ko-ppajak-munhak-3.jpg","combos":[],"hot":false},{"id":"ko-ppajak-eohwi-3","name":"빠작 중학 국어 어휘 3","pub":"동아출판","isbn":"9788900476910","subj":"국어","kind":"비내신","diff":"중","types":["어휘서"],"ebook":"종이책","feature":"교과 연계 필수 어휘를 주제별·어원별로 정리","detail":"중학 교과 학습에 꼭 필요한 어휘를 주제별·어원별로 묶고 확인 문제로 익히는 어휘 기본서예요.","tip":"어휘가 약하면 하루 10분씩 꾸준히. 자이스토리 어휘와 겹쳐도 좋아요.","cover":"covers/ko-ppajak-eohwi-3.jpg","combos":[],"hot":false},{"id":"ko-snuma-bimunhak-3","name":"숨마주니어 중학 국어 비문학 독해 연습 3","pub":"이룸이앤비","isbn":"9788959905591","subj":"국어","kind":"비내신","diff":"중상","types":["독해서"],"ebook":"종이책","feature":"중3~예비고1 비문학 독해 — 지문 구조·어휘·문제","detail":"인문·사회·과학·기술 등 비문학 지문을 난이도별로 다루며 독해 연습과 어휘 학습을 함께 하는 3단계 교재.","tip":"겨울방학 계획에 넣은 비문학 교재예요. 하루 2지문씩 꾸준히 풀어요.","cover":"covers/ko-snuma-bimunhak-3.jpg","combos":["c-korean"],"hot":true},{"id":"ko-snuma-munbeop-2","name":"숨마주니어 중학 국어 문법 연습 2 (심화)","pub":"이룸이앤비","isbn":"9788959905676","subj":"국어","kind":"비내신","diff":"심화","types":["개념서","유형서","문법서"],"ebook":"종이책","feature":"중학 문법 심화 — 기본을 넘어 고1 문법까지","detail":"숨마주니어 문법 연습 시리즈의 심화편. 중학 문법을 한 단계 더 깊이 다루며 고등 문법의 기초를 다져요.","tip":"문법이 90~100점대라면 1(기본)은 건너뛰고 2(심화)부터 도전해도 좋아요.","cover":"covers/ko-snuma-munbeop-2.jpg","combos":[],"hot":false},{"id":"ko-snuma-eohwi-3","name":"숨마주니어 중학 국어 어휘력 3","pub":"이룸이앤비","isbn":"9788959905225","subj":"국어","kind":"비내신","diff":"중","types":["어휘서"],"ebook":"종이책","feature":"내신 만점 필수 어휘를 3단계로 반복 학습","detail":"중학 국어 내신에 자주 나오는 어휘를 체계적으로 묶고 반복 확인하게 해 어휘력을 완성하는 3단계 교재.","tip":"국어 어휘는 독해·문학·문법의 바탕이에요. 하루 1단원씩 풀어요.","cover":"covers/ko-snuma-eohwi-3.jpg","combos":[],"hot":false},{"id":"ko-jai-munhak-3","name":"자이스토리 중학 국어 문학 독해 3 (2026)","pub":"수경출판사","isbn":"9791175800816","subj":"국어","kind":"비내신","diff":"중상","types":["독해서"],"ebook":"종이책","feature":"갈래별 독해 공식 + 지문 분석 특강 + 실전 모의고사 23일 완성","detail":"시·고전 시가·소설·극을 갈래별 독해 공식으로 훈련하는 교재. 문학 용어 특강과 실전 모의고사 2회 포함, 2022 개정 반영.","tip":"지금 진행 중인 교재예요. 하루 1~2작품씩 23일 코스로 마무리해요.","cover":"covers/ko-jai-munhak-3.jpg","combos":["c-korean"],"hot":true},{"id":"ko-jai-bimunhak-3","name":"자이스토리 중학 국어 독해력 완성 3: 비문학","pub":"수경출판사","isbn":"9791162401750","subj":"국어","kind":"비내신","diff":"중상","types":["독해서"],"ebook":"종이책","feature":"비문학 독해력 완성 3단계 — 지문 구조·추론·어휘","detail":"비문학 지문을 구조적으로 읽고 추론·적용 문제까지 단계별로 훈련하는 자이스토리 독해력 시리즈 비문학 3단계.","tip":"문학 독해 3과 함께 자이스토리 시리즈로 흐름을 이어가면 좋아요.","cover":"covers/ko-jai-bimunhak-3.jpg","combos":[],"hot":false},{"id":"ko-jai-eohwi-2","name":"자이스토리 중학 국어 문해력 키우는 어휘 2","pub":"수경출판사","isbn":"9791162403914","subj":"국어","kind":"비내신","diff":"중","types":["어휘서"],"ebook":"종이책","feature":"문해력을 키우는 교과 어휘 — 중2~3 대상","detail":"교과서와 독해 지문에 자주 나오는 어휘를 반복 학습으로 익히는 자이스토리 어휘 2단계(중2~3 대상)예요.","tip":"자이스토리 문학 독해 3과 같은 출판사 어휘 교재로 짝지어 쓰기 좋아요.","cover":"covers/ko-jai-eohwi-2.jpg","combos":["c-korean"],"hot":false},{"id":"ko-mae3bi","name":"예비 매3비","pub":"키출판사","isbn":"9791165269449","subj":"국어","kind":"비내신","diff":"중상","types":["독해서","기출서"],"ebook":"종이책","feature":"매일 지문 3개씩 — 예비 고1 비문학 기출 입문","detail":"고등 비문학 기출을 예비 고1 눈높이에 맞춘 매3비 입문판. 하루 3지문씩 꾸준히 풀도록 설계된 40일 구성이에요.","tip":"국어가 90~100점대면 고등 맛보기용으로 겨울방학에 시작해도 좋아요.","cover":"covers/ko-mae3bi.jpg","combos":[],"hot":true},{"id":"ko-mae3mun","name":"예비 매3문","pub":"키출판사","isbn":"9791165269456","subj":"국어","kind":"비내신","diff":"중상","types":["독해서","기출서"],"ebook":"종이책","feature":"매일 문학 지문 3개씩 — 예비 고1 문학 기출 입문","detail":"고등 문학 기출을 예비 고1 수준으로 편집한 매3문 입문판. 시·소설·극을 매일 3지문씩 풀며 문학 감각을 키워요.","tip":"문학 개념을 잡은 뒤 고1 문학 맛보기로 권해요.","cover":"covers/ko-mae3mun.jpg","combos":[],"hot":false},{"id":"ko-ppurigipeun-3","name":"뿌리깊은 중학국어 독해력 3단계","pub":"마더텅","isbn":"9791162726266","subj":"국어","kind":"비내신","diff":"중","types":["독해서"],"ebook":"종이책","feature":"하루 4지문, 40일 완성 독해 기본서 (3단계)","detail":"문학·비문학 지문을 하루 4개씩 40일로 완성하는 중학 독해 기본서 3단계예요.","tip":"독해를 처음부터 차근히 다지고 싶을 때 부담 없는 분량이에요.","cover":"covers/ko-ppurigipeun-3.jpg","combos":[],"hot":false},{"id":"ko-didimdol-munbeop","name":"디딤돌 문제로 국어문법","pub":"디딤돌","isbn":"9788926160527","subj":"국어","kind":"비내신","diff":"중","types":["유형서","문법서"],"ebook":"종이책","feature":"문법 개념을 문제로 바로 확인하는 문제 중심 문법서","detail":"중학 국어문법 핵심 개념을 짧게 정리하고 문제로 반복 확인하는 디딤돌 문법 교재예요.","tip":"문법 개념을 외우는 것보다 문제로 확인하는 편이 잘 맞을 때 권해요.","cover":"covers/ko-didimdol-munbeop.jpg","combos":[],"hot":false},{"id":"ko-jigeum-mid","name":"지금필수 고등 국어영역 국어 (2026)","pub":"이룸이앤비","isbn":"9791164743186","subj":"국어","kind":"비내신","diff":"심화","types":["개념서"],"ebook":"종이책","feature":"고등 국어 공통 영역을 한 권에 정리한 필수 개념서","detail":"고등 국어 영역(문학·독서·문법·화법과 작문)의 핵심 개념과 문제 접근법을 정리한 이룸이앤비 고등 필수 교재.","tip":"내신이 안정적이면 고1 대비로 가볍게 훑기 좋아요.","cover":"covers/ko-jigeum-mid.jpg","combos":[],"hot":false},{"id":"ko-sonswihun-munbeop","name":"손쉬운 고등 문법 (2027)","pub":"이룸이앤비","isbn":"9791175489448","subj":"국어","kind":"비내신","diff":"심화","types":["개념서","문법서"],"ebook":"종이책","feature":"고등 문법을 쉽게 풀어 쓴 2027 개정 문법 입문서","detail":"고등 국어 문법의 핵심을 이해하기 쉽게 정리한 이룸이앤비 2027 개정 교재예요.","tip":"떠먹는 국어문법 다음 단계로, 고등 문법을 한 번 더 정리하고 싶을 때 좋아요.","cover":"covers/ko-sonswihun-munbeop.jpg","combos":[],"hot":false},{"id":"en-checkcheck-31","name":"체크체크 중학 영어 3-1 (2027)","pub":"천재교육","isbn":"9791125991045","subj":"영어","kind":"내신","diff":"중","types":["개념서","유형서","기출서"],"ebook":"디북패스","feature":"교과서 핵심 문법·본문·어휘를 한 권에 정리한 내신 대비서 (2027)","detail":"천재교육 체크체크 중학 영어 3-1(2027). 교과서 의사소통 표현·문법·본문을 분석하고 학교 시험 형식 문제를 제공해요.","tip":"영어 84점·기본기 위주인 지금, 교과서 본문 암기와 문법 확인을 겸하는 내신 기본서예요.","cover":"covers/en-checkcheck-31.jpg","combos":["c-english","c-dbook"],"hot":true},{"id":"en-baekbal-31","name":"100발 100중 최종점검 중학 영어 3-1 (천재 이재영)(2026)","pub":"에듀원","isbn":"9791165757069","subj":"영어","kind":"내신","diff":"중","types":["기출서"],"ebook":"종이책","feature":"100발 100중 최종점검 — 교과서별 맞춤 내신 기출 (천재 이재영)","detail":"에듀원 100발 100중 최종점검 시리즈. 천재 이재영 교과서에 맞춘 3-1 기출문제집이에요. (교과서판 확인 필요)","tip":"시험 2~3주 전 실전 모의고사 같은 기출 풀이용. 우리 학교 교과서 저자를 꼭 확인하세요.","cover":"covers/en-baekbal-31.jpg","combos":[],"hot":true},{"id":"en-naesin-concert-31","name":"내신콘서트 중학 영어 3-1 전과정 통합본 (YBM 송미정)(2026)","pub":"에듀플라자","isbn":"9791174101303","subj":"영어","kind":"내신","diff":"중","types":["기출서"],"ebook":"종이책","feature":"중간+기말 전과정 통합본 + 파이널 모의고사 (YBM 송미정)","detail":"에듀플라자 내신콘서트 1학기 전과정 통합본. 교과서 본문·문법·서술형을 한 권으로 대비해요. (교과서판 확인 필요)","tip":"중간·기말을 한 권으로 끝내고 싶을 때. YBM 송미정판 기준이에요.","cover":"covers/en-naesin-concert-31.jpg","combos":[],"hot":false},{"id":"en-teukgeup-31","name":"특급기출 중학 영어 3-1 통합 (동아 윤정미)(2027)","pub":"동아출판","isbn":"9788900495270","subj":"영어","kind":"내신","diff":"중","types":["기출서"],"ebook":"종이책","feature":"동아출판 내신 기출 — 중간+기말 통합 (2027)","detail":"동아 윤정미 영어 교과서에 맞춘 특급기출 3-1 통합본. 2027학년도 22개정 신간이에요.","tip":"동아출판 교과서를 쓰는 학교라면 최우선. 서술형 공략 별책도 있어요.","cover":"covers/en-teukgeup-31.jpg","combos":[],"hot":false},{"id":"en-munbeop-sseugida-3","name":"문법이 쓰기다 3학년","pub":"키출판사","isbn":"9788974574369","subj":"영어","kind":"비내신","diff":"중","types":["개념서","문법서","서술형"],"ebook":"종이책","feature":"문법을 '쓰기'로 익히는 서술형 대비 문법서 (문마중 Level 3)","detail":"중학 영문법을 설명 대신 직접 문장을 써 보며 익히는 키출판사 문법이 쓰기다(문마중) 시리즈 3학년. 서술형 약점에 잘 맞아요.","tip":"영어 서술형 한 문항을 놓쳤다면 이 책으로 문장 쓰기를 훈련해 보세요.","cover":"covers/en-munbeop-sseugida-3.jpg","combos":[],"hot":true},{"id":"en-3800je-3","name":"중학영문법 3800제 3학년 (2027)","pub":"마더텅","isbn":"9791175633599","subj":"영어","kind":"비내신","diff":"중상","types":["유형서","문법서"],"ebook":"종이책","feature":"문법 설명 + 3,800문제 — 중학 문법 문제량 1위 (2027)","detail":"중학영문법 3800제 3학년 2027 개정. 최신 기출 유형의 문법 문제를 대량으로 풀며 문법 실력을 굳히는 교재예요.","tip":"문법을 이론으로 이해한 뒤 문제량으로 굳히고 싶을 때. 학원 교재와 겹치지 않게 확인하세요.","cover":"covers/en-3800je-3.jpg","combos":[],"hot":true},{"id":"en-grammar-inside-3","name":"Grammar Inside Level 3","pub":"NE능률","isbn":"9791125353577","subj":"영어","kind":"비내신","diff":"중상","types":["개념서","유형서","문법서"],"ebook":"종이책","feature":"NE능률 대표 중학 문법 — 개념부터 서술형까지 Level 3","detail":"중학 문법을 단계별로 정리한 Grammar Inside Level 3. 개념 설명·확인 문제·서술형·실전 문제로 구성돼요.","tip":"중3 문법을 한 번에 정리하는 표준 교재. 어휘·독해와 병행하면 좋아요.","cover":"covers/en-grammar-inside-3.jpg","combos":[],"hot":true},{"id":"en-gzone-jung-basic","name":"그래머존 Grammar Zone 중등 기본 With Workbook","pub":"NE능률","isbn":"9791125352006","subj":"영어","kind":"비내신","diff":"중","types":["개념서","문법서"],"ebook":"종이책","feature":"그래머존 중등 기본 + 워크북 — 개념 다지기","detail":"NE능률 그래머존 중등 기본편. 문법 개념을 체계적으로 설명하고 워크북으로 반복 훈련해요.","tip":"문법이 처음부터 흔들릴 때 기본편부터 차근히 풀어요.","cover":"covers/en-gzone-jung-basic.jpg","combos":[],"hot":false},{"id":"en-gzone-jung-essential","name":"그래머존 Grammar Zone 중등 필수 With Workbook","pub":"NE능률","isbn":"9791125350682","subj":"영어","kind":"비내신","diff":"중","types":["개념서","문법서"],"ebook":"종이책","feature":"그래머존 중등 필수 + 워크북 — 중학 문법 필수만 정리","detail":"중학생이 꼭 알아야 할 문법만 추려 빠르게 정리한 그래머존 중등 필수편. 워크북 포함이에요.","tip":"기본기 위주로 빠르게 문법 뼈대를 세우고 싶을 때 좋아요.","cover":"covers/en-gzone-jung-essential.jpg","combos":[],"hot":false},{"id":"en-baropuneun-3","name":"바로 푸는 영문법 LEVEL 3 (2027)","pub":"천재교육","isbn":"9791125990932","subj":"영어","kind":"비내신","diff":"중","types":["개념서","문법서"],"ebook":"디북패스","feature":"천재 영문법 — 바로 배워 바로 푸는 LEVEL 3 (2027)","detail":"천재교육 바로 푸는 영문법 2027 개정 LEVEL 3. 핵심 문법 설명 직후 문제로 바로 확인하는 구조예요.","tip":"디북패스에 들어 있어 아이패드로 바로 풀기 좋은 중3 문법 교재예요.","cover":"covers/en-baropuneun-3.jpg","combos":["c-english","c-dbook"],"hot":false},{"id":"en-baropuneun-2","name":"바로 푸는 영문법 LEVEL 2 (2027)","pub":"천재교육","isbn":"9791125990925","subj":"영어","kind":"비내신","diff":"기본","types":["개념서","문법서"],"ebook":"디북패스","feature":"천재 영문법 LEVEL 2 — 기본기 확인용 (2027)","detail":"바로 푸는 영문법 2027 개정 LEVEL 2. LEVEL 3 전에 기초를 점검하는 단계예요.","tip":"영어 기본기가 약하다면 LEVEL 2부터 빠르게 훑고 3으로 가요.","cover":"covers/en-baropuneun-2.jpg","combos":[],"hot":false},{"id":"en-cheonilmun-grammar-3","name":"천일문 중등 GRAMMAR Level 3","pub":"쎄듀","isbn":"9788968064418","subj":"영어","kind":"비내신","diff":"중상","types":["개념서","문법서"],"ebook":"종이책","feature":"천일문 중등 문법 Level 3 — 문장 구조로 익히는 문법","detail":"쎄듀 천일문 중등 GRAMMAR Level 3. 문장을 구조로 끊어 읽으며 문법을 익히는 천일문 중등 문법 시리즈예요.","tip":"독해와 문법을 함께 잡고 싶을 때. 리딩튜터와 병행하면 시너지가 나요.","cover":"covers/en-cheonilmun-grammar-3.jpg","combos":[],"hot":false},{"id":"en-neungnyul-voca","name":"능률VOCA 중등 고난도","pub":"NE능률","isbn":"9791125350750","subj":"영어","kind":"비내신","diff":"중상","types":["어휘서"],"ebook":"종이책","feature":"중등 고난도 어휘 — 중3~예비고1 수준","detail":"NE능률 능률VOCA 중등 고난도. 중학 고난도 어휘를 주제별로 묶고 반복 테스트로 익히는 어휘서예요.","tip":"겨울방학 계획에 넣은 어휘 교재. 매일 30개 + 누적 테스트로 외워요.","cover":"covers/en-neungnyul-voca.jpg","combos":["c-english"],"hot":true},{"id":"en-wordmaster-sillyeok","name":"워드마스터 중등 실력","pub":"이투스북","isbn":"9791138939324","subj":"영어","kind":"비내신","diff":"중","types":["어휘서"],"ebook":"종이책","feature":"중학 필수 어휘 30일 완성 — 워드마스터 중등 실력","detail":"이투스북 워드마스터 중등 실력. 중학 필수 어휘를 주제별·빈도별로 30일 코스로 정리했어요.","tip":"VOCA 고난도가 어려우면 실력편부터 한 바퀴 돌아요.","cover":"covers/en-wordmaster-sillyeok.jpg","combos":[],"hot":true},{"id":"en-wordmaster-gonan","name":"워드마스터 중등 고난도","pub":"이투스북","isbn":"9791138939300","subj":"영어","kind":"비내신","diff":"중상","types":["어휘서"],"ebook":"종이책","feature":"중학 고난도 어휘 — 중3·예비고1 도전용","detail":"워드마스터 중등 고난도. 중등 어휘의 상위 난도 단어를 다뤄 고등 어휘로 넘어가는 발판이에요.","tip":"실력편을 마쳤다면 고난도로 이어서 외워요.","cover":"covers/en-wordmaster-gonan.jpg","combos":[],"hot":false},{"id":"en-gyeongseonsik-wanseong","name":"경선식 중학 영단어 완성","pub":"경선식에듀","isbn":"9791189902148","subj":"영어","kind":"비내신","diff":"중상","types":["어휘서"],"ebook":"종이책","feature":"해마 학습법 — 연상으로 외우는 중학 영단어","detail":"경선식에듀 경선식 중학 영단어 완성. 해마 학습법과 연상 기억으로 중학 어휘를 외우는 교재예요.","tip":"단어가 잘 안 외워진다면 연상법이 도움이 돼요.","cover":"covers/en-gyeongseonsik-wanseong.jpg","combos":[],"hot":false},{"id":"en-readingtutor-1","name":"리딩튜터 챌린저 1","pub":"NE능률","isbn":"9791125350279","subj":"영어","kind":"비내신","diff":"중","types":["독해서"],"ebook":"종이책","feature":"중3~예비고1 독해 1단계 — 리딩튜터 챌린저 1","detail":"NE능률 리딩튜터 챌린저 1. 지문·어휘·구문을 한 번에 다루는 중3~예비고1 수준 독해 교재예요.","tip":"겨울방학 계획의 1단계 독해. 하루 1유닛씩 풀어요.","cover":"covers/en-readingtutor-1.jpg","combos":["c-english"],"hot":true},{"id":"en-readingtutor-2","name":"리딩튜터 챌린저 2","pub":"NE능률","isbn":"9791125350286","subj":"영어","kind":"비내신","diff":"중상","types":["독해서"],"ebook":"종이책","feature":"리딩튜터 챌린저 2 — 다음 단계 독해","detail":"리딩튜터 챌린저 2. 챌린저 1을 마친 뒤 이어 가는 한 단계 높은 독해 교재예요.","tip":"챌린저 1을 끝내면 바로 2로 이어가요.","cover":"covers/en-readingtutor-2.jpg","combos":[],"hot":false},{"id":"en-sujak-sillyeok","name":"수작 중학 비문학 영어 독해 실력","pub":"동아출판","isbn":"9788900477139","subj":"영어","kind":"비내신","diff":"중상","types":["독해서"],"ebook":"종이책","feature":"수능 비문학 주제로 중학 영어 독해 — 수작 실력","detail":"동아출판 수작 중학 비문학 영어 독해 실력. 수능에 자주 나오는 비문학 주제를 중학 수준으로 다뤄 배경지식과 어휘를 함께 키워요.","tip":"리딩튜터와 다른 맛의 독해. 지문 주제가 다양해서 좋아요.","cover":"covers/en-sujak-sillyeok.jpg","combos":[],"hot":false},{"id":"en-jai-dokhae-3","name":"자이스토리 중등 영어 독해 기본 3","pub":"수경출판사","isbn":"9791162403976","subj":"영어","kind":"비내신","diff":"중","types":["독해서"],"ebook":"종이책","feature":"자이스토리 중등 영어 독해 기본 3 — 유형별 독해","detail":"수경출판사 자이스토리 중등 영어 독해 기본 3. 중학 영어 독해 유형을 단계별로 훈련하는 독해서예요.","tip":"독해 유형이 익숙해졌다면 기본 3으로 난도를 올려요.","cover":"covers/en-jai-dokhae-3.jpg","combos":[],"hot":false},{"id":"ma-checkcheck-31","name":"체크체크 중학 수학 3-1 (2027)","pub":"천재교육","isbn":"9791125987574","subj":"수학","kind":"내신","diff":"중","types":["개념서","유형서"],"ebook":"디북패스","feature":"이론→확인→유형→서술형, 내신 중심 개념·유형서 (2027)","detail":"천재교육 체크체크 수학 3-1(2027). 꼼꼼한 개념 설명과 확인 문제, 유형별 문제, 서술형으로 내신을 준비하는 기본서예요.","tip":"3-1 내신 대비 기본서. 디북패스 전자책으로 아이패드에서 바로 열 수 있어요.","cover":"covers/ma-checkcheck-31.jpg","combos":["c-math","c-dbook"],"hot":true},{"id":"ma-gaenyeom-light","name":"개념+유형 라이트 중학 수학 3-1 (2027)","pub":"비상교육","isbn":"9791176830645","subj":"수학","kind":"내신","diff":"중","types":["개념서","유형서"],"ebook":"스콘","feature":"개념+유형 라이트 — 기초부터 차근차근 (2027)","detail":"비상교육 개념+유형 라이트 3-1(2027). 개념 설명과 기본 유형 문제 중심으로 기초를 탄탄히 다져요.","tip":"수학 82점이면 라이트로 개념·기본을 다진 뒤 파워로 올려도 좋아요.","cover":"covers/ma-gaenyeom-light.jpg","combos":[],"hot":true},{"id":"ma-gaenyeom-power","name":"개념+유형 파워 중학 수학 3-1 (2027)","pub":"비상교육","isbn":"9791176830652","subj":"수학","kind":"내신","diff":"중상","types":["개념서","유형서"],"ebook":"스콘","feature":"개념+유형 파워 — 응용 유형까지 (2027)","detail":"비상교육 개념+유형 파워 3-1(2027). 개념을 잡고 응용·변형 유형까지 다루는 중상 난도 교재예요.","tip":"학원 숙제와 병행하며 응용 문제 감각을 올리기 좋아요. 스콘 전자책 지원.","cover":"covers/ma-gaenyeom-power.jpg","combos":["c-math"],"hot":true},{"id":"ma-gaenyeom-wonri","name":"개념원리 중학 수학 3-1 (2027)","pub":"개념원리","isbn":"9788961336215","subj":"수학","kind":"내신","diff":"중","types":["개념서"],"ebook":"종이책","feature":"개념원리 — 반복 학습으로 개념을 완성하는 기본서 (2027)","detail":"개념원리 중학 수학 3-1(2027). 개념 설명과 확인 문제, 반복 학습으로 개념을 확실히 다지는 대표 개념서예요.","tip":"개념쎈과 함께 또는 대신 개념 기본서로. 학원 교재와 겹치지 않게 골라요.","cover":"covers/ma-gaenyeom-wonri.jpg","combos":[],"hot":true},{"id":"ma-rpm","name":"개념원리 RPM 알피엠 중학 수학 3-1 (2027)","pub":"개념원리","isbn":"9788961336345","subj":"수학","kind":"내신","diff":"중상","types":["유형서"],"ebook":"종이책","feature":"RPM — 유형별 문제 대량 수록 (2027)","detail":"개념원리 RPM 알피엠 3-1(2027). 개념원리로 개념을 잡은 뒤 유형별 문제로 다지는 유형서예요.","tip":"쎈과 비슷한 위치의 유형서라 둘 중 하나만 골라도 충분해요.","cover":"covers/ma-rpm.jpg","combos":[],"hot":true},{"id":"ma-gyogwaseo-dapum","name":"교과서 다품 중학 수학 3-1 (2027)","pub":"천재교육","isbn":"9791125991687","subj":"수학","kind":"내신","diff":"기본","types":["개념서","유형서"],"ebook":"디북패스","feature":"교과서 문제를 다 풀어 보는 기본서 (2027)","detail":"천재교육 교과서 다품 중학 수학 3-1(2027). 교과서 수준의 개념과 문제를 빠짐없이 다루는 기본 교재예요.","tip":"내신 기본을 빠르게 한 바퀴 돌 때 좋아요.","cover":"covers/ma-gyogwaseo-dapum.jpg","combos":[],"hot":false},{"id":"ma-choegosujun","name":"최고수준 중학 수학 3-1 (2027)","pub":"천재교육","isbn":"9791125992356","subj":"수학","kind":"내신","diff":"심화","types":["심화서"],"ebook":"디북패스","feature":"최고수준 — 내신 만점 수준 심화 문제 (2027)","detail":"천재교육 최고수준 중학 수학 3-1(2027). 내신 고득점을 위한 심화 문제와 서술형을 다루는 상위 교재예요.","tip":"일품·블랙라벨과 같은 심화 라인. 디북패스라 부담 없이 도전해요.","cover":"covers/ma-choegosujun.jpg","combos":["c-dbook"],"hot":false},{"id":"ma-allbaek-mid","name":"올백 기출문제집 수학 중 3-1 중간고사 (2026)","pub":"천재교육","isbn":"9791125951940","subj":"수학","kind":"내신","diff":"중","types":["기출서"],"ebook":"종이책","feature":"전국 기출 분석 — 중간고사 실전 대비","detail":"천재교육 올백 기출문제집 수학 3-1 중간고사. 출제율 높은 문제와 실전 모의고사로 중간고사를 대비해요.","tip":"시험 2주 전 실전 감각을 익히는 용도로 풀어요.","cover":"covers/ma-allbaek-mid.jpg","combos":[],"hot":false},{"id":"ma-100bal-mid","name":"100발 100중 중학 수학 기출문제집 3-1 중간고사 (2027)","pub":"에듀원","isbn":"9791176091572","subj":"수학","kind":"내신","diff":"중","types":["기출서"],"ebook":"종이책","feature":"100발 100중 수학 기출 — 중간고사 (2027)","detail":"에듀원 100발 100중 중학 수학 기출문제집 3-1 중간고사(2027). 학교별 기출 경향을 반영한 중간고사 대비서예요.","tip":"올백과 함께 기출 라인. 학교 시험 범위에 맞춰 골라요.","cover":"covers/ma-100bal-mid.jpg","combos":[],"hot":false},{"id":"ma-gaenyeom-ssen","name":"개념쎈 중등 수학 3-1 (2027)","pub":"좋은책신사고","isbn":"9788928350230","subj":"수학","kind":"비내신","diff":"기본","types":["개념서"],"ebook":"종이책","feature":"개념쎈 — 개념을 촘촘하게, 기본부터 (2027)","detail":"좋은책신사고 개념쎈 중등 수학 3-1(2027). 개념 설명이 친절하고 기본 문제가 많아 선행·복습에 적합해요.","tip":"겨울방학 계획의 개념서. 학원 진도보다 조금 앞서 선행하면 좋아요.","cover":"covers/ma-gaenyeom-ssen.jpg","combos":["c-math"],"hot":true},{"id":"ma-light-ssen","name":"라이트쎈 중등 수학 3-1 (2027)","pub":"좋은책신사고","isbn":"9788928349425","subj":"수학","kind":"비내신","diff":"중","types":["유형서"],"ebook":"종이책","feature":"라이트쎈 — 부담 줄인 유형 기본서 (2027)","detail":"좋은책신사고 라이트쎈 3-1(2027). 쎈의 필수 유형만 추려 학습 부담을 줄인 유형서예요.","tip":"쎈이 어렵게 느껴지면 라이트쎈부터 시작해요.","cover":"covers/ma-light-ssen.jpg","combos":[],"hot":false},{"id":"ma-ssen","name":"쎈 중등 수학 3-1 (2027)","pub":"좋은책신사고","isbn":"9788928352647","subj":"수학","kind":"비내신","diff":"중상","types":["유형서"],"ebook":"종이책","feature":"쎈 — 유형 3,000여 문제, 유형 학습의 표준 (2027)","detail":"좋은책신사고 쎈 중등 수학 3-1(2027). 개념별 유형을 촘촘하게 다루는 대표 유형서예요.","tip":"겨울방학 계획의 유형서. 개념쎈 다음에 하루 정해진 양씩 풀어요.","cover":"covers/ma-ssen.jpg","combos":["c-math"],"hot":true},{"id":"ma-ilpum","name":"일품 중등 수학 3-1 607제 (2027)","pub":"좋은책신사고","isbn":"9788928350179","subj":"수학","kind":"비내신","diff":"심화","types":["심화서"],"ebook":"종이책","feature":"일품 607제 — 중상~심화 대표 유형 (2027)","detail":"좋은책신사고 일품 중등 수학 3-1 607제(2027). 내신 고득점을 위한 중상~심화 문제를 다루는 심화서예요.","tip":"겨울방학 계획의 심화서. 쎈을 마친 뒤 도전해요.","cover":"covers/ma-ilpum.jpg","combos":["c-math"],"hot":true},{"id":"ma-choesangwi","name":"최상위 수학 중 3-1 (2027)","pub":"디딤돌","isbn":"9788926166994","subj":"수학","kind":"비내신","diff":"최상","types":["심화서"],"ebook":"종이책","feature":"최상위 수학 — 최고 난도 심화·경시 대비 (2027)","detail":"디딤돌 최상위 수학 중 3-1(2027). 최상위권 도전 문제와 경시 유형을 다루는 심화서예요.","tip":"일품을 안정적으로 풀면 도전. 욕심내지 말고 1단원씩 풀어요.","cover":"covers/ma-choesangwi.jpg","combos":[],"hot":false},{"id":"ma-blacklabel","name":"블랙라벨 중학 수학 3-1 (2027)","pub":"진학사","isbn":"9788960765566","subj":"수학","kind":"비내신","diff":"최상","types":["심화서"],"ebook":"종이책","feature":"블랙라벨 — 변별력 있는 고난도 문제 (2027)","detail":"진학사 블랙라벨 중학 수학 3-1(2027). 특목·내신 변별력 문제를 다루는 고난도 심화서예요.","tip":"최상위와 비슷한 난도예요. 하나만 골라도 충분해요.","cover":"covers/ma-blacklabel.jpg","combos":[],"hot":false},{"id":"ma-egrade","name":"에이급 수학 중등 수학 3-1 (2027)","pub":"에이급출판사","isbn":"9788967701093","subj":"수학","kind":"비내신","diff":"최상","types":["심화서"],"ebook":"종이책","feature":"에이급 수학 — 고난도 문제 종결자 (2027)","detail":"에이급출판사 에이급 수학 중등 수학 3-1(2027). 고난도·경시 수준 문제를 다루는 심화서예요.","tip":"심화를 정말 좋아할 때만. 기본·유형이 끝난 뒤에 도전해요.","cover":"covers/ma-egrade.jpg","combos":[],"hot":false},{"id":"ma-yuhyeongcheck","name":"체크체크 유형체크 N제 중학 수학 3-1 (2027)","pub":"천재교육","isbn":"9791125988663","subj":"수학","kind":"비내신","diff":"중상","types":["유형서"],"ebook":"디북패스","feature":"유형체크 N제 — 내신 유형 집중 훈련 (2027)","detail":"천재교육 체크체크 유형체크 N제 3-1(2027). 내신 빈출 유형을 집중적으로 훈련하는 유형서예요.","tip":"디북패스로 쎈·RPM과 번갈아 풀기 좋은 유형서예요.","cover":"covers/ma-yuhyeongcheck.jpg","combos":["c-dbook"],"hot":false},{"id":"sc-otu-31","name":"오투 중학 과학 3-1 (2027)","pub":"비상교육","isbn":"9791175909465","subj":"과학","kind":"내신","diff":"중","types":["개념서","유형서"],"ebook":"스콘","feature":"오투 — 탐구 자료·그림이 풍부한 과학 대표 기본서 (2027)","detail":"비상교육 오투 중학 과학 3-1(2027). 개념 설명과 풍부한 탐구·자료, 단계별 문제로 과학 내신을 대비해요.","tip":"과학 98점 유지용. 그림과 탐구를 이해하며 개념을 정리하기 좋아요.","cover":"covers/sc-otu-31.jpg","combos":["c-scihis"],"hot":true},{"id":"sc-wanja-3","name":"완자 중학 과학 3 (2027)","pub":"비상교육","isbn":"9791176833356","subj":"과학","kind":"내신","diff":"중","types":["개념서"],"ebook":"스콘","feature":"완자 — 스스로 읽으며 공부하는 자율 학습 과학 (2027)","detail":"비상교육 완자 중학 과학 3(2027). 학기 통합 구성으로 개념을 자세히 설명하는 과학 기본서예요.","tip":"오투와 함께 보면 부족한 개념을 보충하기 좋아요.","cover":"covers/sc-wanja-3.jpg","combos":[],"hot":true},{"id":"sc-checkcheck-31","name":"체크체크 중학 과학 3-1 (2027)","pub":"천재교육","isbn":"9791125991083","subj":"과학","kind":"내신","diff":"중","types":["개념서","유형서"],"ebook":"디북패스","feature":"체크체크 과학 — 진도 교재 + 시험 대비 문제집 (2027)","detail":"천재교육 체크체크 중학 과학 3-1(2027). 개념 정리와 내신 문제를 한 권에 담은 과학 내신서예요.","tip":"오투와 짝지을 문제서. 디북패스로 아이패드에서 바로 열려요.","cover":"covers/sc-checkcheck-31.jpg","combos":["c-scihis","c-dbook"],"hot":true},{"id":"sc-hightop-31","name":"하이탑 내신 탑티어 중학 과학 3-1 (2027)","pub":"동아출판","isbn":"9788900492798","subj":"과학","kind":"내신","diff":"심화","types":["개념서","심화서"],"ebook":"종이책","feature":"하이탑 — 개념 심화 + 최고난도 문제 (2027)","detail":"동아출판 하이탑 내신 탑티어 중학 과학 3-1(2027). 깊이 있는 개념 설명과 고난도 문제를 담은 심화 과학서예요.","tip":"과학이 98점이면 심화 도전용으로. 서술형·자료 해석이 강해져요.","cover":"covers/sc-hightop-31.jpg","combos":[],"hot":true},{"id":"sc-baeksin-31","name":"백신 중학 과학 3-1 (2027)","pub":"메가스터디북스","isbn":"9791129719188","subj":"과학","kind":"내신","diff":"중상","types":["개념서","유형서"],"ebook":"종이책","feature":"백신 — 메가스터디북스 신간 과학 기본서 (2027)","detail":"메가스터디북스 백신 중학 과학 3-1(2027). 개념과 유형을 균형 있게 다루는 22개정 신간 과학 교재예요.","tip":"오투·완자 외 새로운 선택지. 학교 진도에 맞춰 골라요.","cover":"covers/sc-baeksin-31.jpg","combos":[],"hot":false},{"id":"hi-hankkeut-21","name":"한끝 중학 역사 2-1 (2027)","pub":"비상교육","isbn":"9791173165696","subj":"역사","kind":"내신","diff":"중","types":["개념서","유형서"],"ebook":"스콘","feature":"한끝 역사 — 흐름 중심 개념 + 내신 문제 (2027)","detail":"비상교육 한끝 중학 역사 2-1(2027). 역사 흐름을 잡는 개념 정리와 내신 문제를 담은 교재예요.","tip":"한능검 공부와 시너지가 나요. 흐름을 표로 정리하며 공부해요.","cover":"covers/hi-hankkeut-21.jpg","combos":["c-scihis"],"hot":true},{"id":"hi-wanja-pick-22","name":"완자 기출픽 중학 역사 2-2 (2026)","pub":"비상교육","isbn":"9791175909212","subj":"역사","kind":"내신","diff":"중","types":["기출서"],"ebook":"스콘","feature":"기출픽 — 빈출 자료와 기출 문제 집중","detail":"비상교육 완자 기출픽 중학 역사 2-2(2026). 내신 빈출 자료와 기출 문제를 집중적으로 다루는 기출서예요.","tip":"시험 4주 전 기출 점검용. 학기 범위에 맞춰 2-1/2-2를 골라요.","cover":"covers/hi-wanja-pick-22.jpg","combos":["c-scihis"],"hot":false},{"id":"hi-checkcheck-21","name":"체크체크 중학 역사 2-1 (2027)","pub":"천재교육","isbn":"9791125990543","subj":"역사","kind":"내신","diff":"중","types":["개념서","유형서"],"ebook":"디북패스","feature":"체크체크 역사 — 개념 + 문제, 디북패스 전자책 (2027)","detail":"천재교육 체크체크 중학 역사 2-1(2027). 핵심 개념 정리와 내신 유형 문제를 담은 역사 기본서예요.","tip":"디북패스로 부담 없이. 한끝과 번갈아 봐도 좋아요.","cover":"covers/hi-checkcheck-21.jpg","combos":["c-dbook"],"hot":true},{"id":"hi-olsso-21","name":"올쏘 중학 역사 2-1 (2027, 22개정)","pub":"동아출판","isbn":"9788900488128","subj":"역사","kind":"내신","diff":"중","types":["개념서","기출서"],"ebook":"종이책","feature":"올쏘 역사 — 스토리텔링 개념 + 내신 대비 (2027)","detail":"동아출판 올쏘 중학 역사 2-1(2027). 이야기식 개념 설명과 기출 문제로 역사 내신을 잡는 교재예요.","tip":"역사가 암기만으로 안 되면 흐름을 이야기로 읽는 올쏘가 잘 맞아요.","cover":"covers/hi-olsso-21.jpg","combos":[],"hot":true}];
+
+(function () {
+  'use strict';
+
+  // ── 작은 유틸 ──────────────────────────────────────────────
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lget = (k) => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
+  const lset = (k, on) => { try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} };
+  const sget = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  const sset = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+
+  const SUBJECTS = ['전체', '국어', '영어', '수학', '과학', '역사'];
+  const KINDS = ['전체', '내신', '비내신'];
+  const DIFFS = ['전체', '기본', '중', '중상', '심화·최상'];
+  const B_TYPES = ['전체', '개념서', '유형서', '심화서', '기출서', '문법서', '독해서', '어휘서', '서술형'];
+  const ARC_CATS = ['전체', '한능검', '국어', '영어', '수학', '공부법'];
+  const ARC_TYPES = ['전체', 'PDF', '영상', '정리글'];
+  const SUBJ_COLOR = { '국어': 'var(--s-blue)', '영어': 'var(--s-violet)', '수학': 'var(--s-orange)', '과학': 'var(--s-green)', '역사': 'var(--s-brown)' };
+  const CAT_COLOR = { '한능검': 'var(--s-brown)', '국어': 'var(--s-blue)', '영어': 'var(--s-violet)', '수학': 'var(--s-orange)', '공부법': 'var(--s-green)' };
+  const DIFF_LEVEL = { '기본': 1, '중': 2, '중상': 3, '심화': 4, '최상': 5 };
+
+  const S = {
+    tab: sget('sh.tab') || 'books',
+    q: '', subj: '전체', kind: '전체', diff: '전체', btype: '전체', combo: null,
+    view: sget('sh.view') || null,
+    aq: '', acat: '전체', atype: '전체',
+    expanded: {}
+  };
+
+  const bookById = {};
+  BOOKS_DATA.forEach((b) => { bookById[b.id] = b; });
+  const comboById = {};
+  COMBOS.forEach((c) => { comboById[c.id] = c; });
+
+  // ── 넓은 화면 표시 (<html data-wide>) ────────────────────────
+  function applyWide() {
+    const wide = window.matchMedia('(min-width: 760px)').matches;
+    document.documentElement.toggleAttribute('data-wide', wide);
+    return wide;
+  }
+  function currentView() {
+    return S.view || (applyWide() ? 'table' : 'card');
+  }
+
+  // ── 아이콘 헬퍼 ────────────────────────────────────────────
+  const glyph = (name, size) => '<svg class="glyph" aria-hidden="true"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px"' : '') + '><use href="#glyph-' + name + '"/></svg>';
+
+  // ── 상태 버튼 (찜/보유중/완료) ───────────────────────────────
+  const BOOK_ST = [
+    { key: 'like', icon: 'heart', label: '찜' },
+    { key: 'own', icon: 'book', label: '보유중' },
+    { key: 'done', icon: 'check', label: '완료' }
+  ];
+  const bKey = (id, k) => 'sh.book.' + id + '.' + k;
+  function bookStateBtn(id, k, icon, label, iconOnly) {
+    const on = lget(bKey(id, k));
+    return '<button type="button" class="st' + (on ? ' is-on' : '') + '" data-st="' + k + '" data-id="' + esc(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' + glyph(icon, 18) + (iconOnly ? '' : '<span>' + esc(label) + '</span>') + '</button>';
+  }
+  function bookStates(id, iconOnly) {
+    return BOOK_ST.map((s) => bookStateBtn(id, s.key, s.icon, s.label, iconOnly)).join('');
+  }
+  function syncBookState(id, k, on) {
+    $$('[data-st="' + k + '"][data-id="' + id + '"]').forEach((btn) => {
+      btn.classList.toggle('is-on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function diffBadge(diff) {
+    const lv = DIFF_LEVEL[diff] || 0;
+    let dots = '';
+    for (let i = 1; i <= 5; i++) dots += '<i' + (i <= lv ? ' class="on"' : '') + '></i>';
+    return '<span class="tag diff" title="난이도 ' + esc(diff) + '"><span class="meter" aria-hidden="true">' + dots + '</span>' + esc(diff) + '</span>';
+  }
+  function bookTags(b) {
+    let h = diffBadge(b.diff);
+    if (b.hot) h += '<span class="tag hot">인기</span>';
+    (b.types || []).forEach((t) => { h += '<span class="tag">' + esc(t) + '</span>'; });
+    h += '<span class="tag">' + esc(b.ebook) + '</span>';
+    return h;
+  }
+
+  // ── 필터 칩 ────────────────────────────────────────────────
+  function makeChips(container, values, kindAttr, activeValue) {
+    container.innerHTML = values.map((v) =>
+      '<button type="button" class="chip' + (v === activeValue ? ' is-on' : '') + '" data-fk="' + kindAttr + '" data-fv="' + esc(v) + '">' + esc(v) + '</button>'
+    ).join('');
+  }
+  function buildChips() {
+    makeChips($('#chips-subj'), SUBJECTS, 'subj', S.subj);
+    makeChips($('#chips-kind'), KINDS, 'kind', S.kind);
+    makeChips($('#chips-diff'), DIFFS, 'diff', S.diff);
+    makeChips($('#chips-type'), B_TYPES, 'btype', S.btype);
+    makeChips($('#chips-acat'), ARC_CATS, 'acat', S.acat);
+    makeChips($('#chips-atype'), ARC_TYPES, 'atype', S.atype);
+  }
+  function syncChipGroup(container, activeValue) {
+    $$('.chip', container).forEach((c) => c.classList.toggle('is-on', c.dataset.fv === activeValue));
+  }
+  function syncAllChips() {
+    syncChipGroup($('#chips-subj'), S.subj);
+    syncChipGroup($('#chips-kind'), S.kind);
+    syncChipGroup($('#chips-diff'), S.diff);
+    syncChipGroup($('#chips-type'), S.btype);
+    syncChipGroup($('#chips-acat'), S.acat);
+    syncChipGroup($('#chips-atype'), S.atype);
+  }
+
+  // ── 교재 필터 ───────────────────────────────────────────────
+  function matchDiff(b, f) {
+    if (f === '전체') return true;
+    if (f === '심화·최상') return b.diff === '심화' || b.diff === '최상';
+    return b.diff === f;
+  }
+  function filteredBooks() {
+    const q = S.q.trim().toLowerCase();
+    const combo = S.combo ? comboById[S.combo] : null;
+    const comboIds = combo ? new Set(combo.items.map((it) => it.b)) : null;
+    return BOOKS_DATA.filter((b) => {
+      if (comboIds && !comboIds.has(b.id)) return false;
+      if (S.subj !== '전체' && b.subj !== S.subj) return false;
+      if (S.kind !== '전체' && b.kind !== S.kind) return false;
+      if (!matchDiff(b, S.diff)) return false;
+      if (S.btype !== '전체' && !(b.types || []).includes(S.btype)) return false;
+      if (q) {
+        const hay = [b.name, b.pub, b.subj, b.kind, b.diff, b.ebook, b.feature, b.detail, b.tip, b.hot ? '인기' : '', (b.types || []).join(' ')].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function bookCardHtml(b) {
+    return '<article class="bcard" data-card="' + esc(b.id) + '">' +
+      '<button type="button" class="bopen" data-open="' + esc(b.id) + '" aria-label="' + esc(b.name) + ' 상세 보기">' +
+        '<img class="cov" src="' + esc(b.cover) + '" alt="' + esc(b.name) + ' 표지" width="56" height="76" loading="lazy" decoding="async">' +
+        '<span class="binfo">' +
+          '<span class="bname">' + esc(b.name) + '</span>' +
+          '<span class="bmeta"><i class="dot" style="--c:' + (SUBJ_COLOR[b.subj] || 'var(--quiet)') + '"></i>' + esc(b.subj) + ' · ' + esc(b.kind) + ' · ' + esc(b.pub) + '</span>' +
+          '<span class="tags">' + bookTags(b) + '</span>' +
+          '<span class="bfeat">' + esc(b.feature) + '</span>' +
+        '</span>' +
+      '</button>' +
+      '<div class="bstates">' + bookStates(b.id, false) + '</div>' +
+    '</article>';
+  }
+
+  function bookRowHtml(b) {
+    return '<tr data-row="' + esc(b.id) + '" data-open="' + esc(b.id) + '">' +
+      '<td class="tcovcell"><img class="tcov" src="' + esc(b.cover) + '" alt="' + esc(b.name) + ' 표지" width="44" height="60" loading="lazy" decoding="async"></td>' +
+      '<td><button type="button" class="rowopen" data-open="' + esc(b.id) + '"><span class="tname">' + esc(b.name) + '</span><span class="tsub"><i class="dot" style="--c:' + (SUBJ_COLOR[b.subj] || 'var(--quiet)') + ';display:inline-block;margin-right:4px"></i>' + esc(b.subj) + ' · ' + esc(b.pub) + ' · ' + esc(b.ebook) + '</span><span class="tags">' + bookTags(b) + '</span></button></td>' +
+      '<td>' + esc(b.kind) + '</td>' +
+      '<td>' + diffBadge(b.diff) + '</td>' +
+      '<td class="tfeat">' + esc(b.feature) + '</td>' +
+      '<td class="ttip">' + esc(b.tip) + '</td>' +
+      '<td><div class="tstate">' + bookStates(b.id, true) + '</div></td>' +
+    '</tr>';
+  }
+
+  function renderBooks() {
+    const list = filteredBooks();
+    const view = currentView();
+
+    // 조합 배너
+    const banner = $('#combo-banner');
+    if (S.combo && comboById[S.combo]) {
+      const c = comboById[S.combo];
+      banner.hidden = false;
+      $('#combo-banner-t').innerHTML = esc(c.num + ' ' + c.name) + '<small>' + list.length + '권 교재만 모아 보는 중 · 보유 ' + c.items.length + '권</small>';
+    } else {
+      banner.hidden = true;
+    }
+
+    $('#book-count').textContent = list.length === BOOKS_DATA.length
+      ? '전체 ' + BOOKS_DATA.length + '권'
+      : list.length + '권 표시 중 · 전체 ' + BOOKS_DATA.length + '권';
+
+    // 보기 토글
+    const vt = $('#viewtoggle');
+    vt.innerHTML = glyph(view === 'card' ? 'list' : 'grid', 18) + '<span>' + (view === 'card' ? '표로 보기' : '카드로 보기') + '</span>';
+
+    const cards = $('#book-cards');
+    const tableWrap = $('#book-table-view');
+    if (view === 'card') {
+      cards.style.display = 'flex';
+      tableWrap.style.display = 'none';
+      cards.innerHTML = list.length ? list.map(bookCardHtml).join('') : '<p class="empty">조건에 맞는 교재가 없어요.<br>필터를 바꾸거나 검색어를 지워 보세요.</p>';
+    } else {
+      cards.style.display = 'none';
+      tableWrap.style.display = 'block';
+      $('#book-tbody').innerHTML = list.length ? list.map(bookRowHtml).join('') : '<tr><td colspan="7"><p class="empty">조건에 맞는 교재가 없어요. 필터를 바꾸거나 검색어를 지워 보세요.</p></td></tr>';
+    }
+  }
+
+  // ── 추천 조합 ───────────────────────────────────────────────
+  function renderCombos() {
+    $('#combo-list').innerHTML = COMBOS.map((c) => {
+      const rows = c.items.map((it) => {
+        const b = bookById[it.b];
+        if (!b) return '';
+        return '<li><button type="button" class="cbook" data-open="' + esc(b.id) + '">' +
+          '<img src="' + esc(b.cover) + '" alt="' + esc(b.name) + ' 표지" width="36" height="48" loading="lazy" decoding="async">' +
+          '<span class="cbt"><b>' + esc(b.name) + '</b><span class="why">' + esc(it.why) + '</span></span>' +
+        '</button></li>';
+      }).join('');
+      return '<article class="combo" id="combo-' + esc(c.id) + '">' +
+        '<div class="combo-h"><h3>' + esc(c.num + ' ' + c.name) + '</h3><span class="n">' + c.items.length + '권</span></div>' +
+        '<p class="desc">' + esc(c.desc) + '</p>' +
+        '<ul class="cbooks">' + rows + '</ul>' +
+        '<button type="button" class="combo-go" data-combo="' + esc(c.id) + '">이 조합 교재만 보기 ' + glyph('chevron-right', 18) + '</button>' +
+      '</article>';
+    }).join('');
+  }
+
+  function applyCombo(cid) {
+    S.combo = cid;
+    S.subj = '전체'; S.kind = '전체'; S.diff = '전체'; S.btype = '전체'; S.q = '';
+    $('#book-q').value = '';
+    $('#book-q-clear').classList.remove('show');
+    syncAllChips();
+    setTab('books', true);
+    renderBooks();
+    window.scrollTo(0, 0);
+  }
+  function clearCombo() {
+    S.combo = null;
+    renderBooks();
+  }
+
+  // ── 공부자료 아카이브 ────────────────────────────────────────
+  const ARC_ST = [
+    { key: 'read', icon: 'eye', label: '봤음' },
+    { key: 'save', icon: 'bookmark', label: '저장' }
+  ];
+  const aKey = (id, k) => 'sh.arc.' + id + '.' + k;
+  function arcStates(id) {
+    return ARC_ST.map((s) => {
+      const on = lget(aKey(id, s.key));
+      return '<button type="button" class="ast' + (on ? ' is-on' : '') + '" data-ast="' + s.key + '" data-id="' + esc(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + glyph(s.icon, 18) + '<span>' + esc(s.label) + '</span></button>';
+    }).join('');
+  }
+  function filteredArchive() {
+    const q = S.aq.trim().toLowerCase();
+    return ARCHIVE_DATA.filter((a) => {
+      if (S.acat !== '전체' && a.cat !== S.acat) return false;
+      if (S.atype !== '전체' && a.type !== S.atype) return false;
+      if (q) {
+        const hay = [a.heading, a.title, a.cat, a.type, (a.keywords || []).join(' '), (a.summary || []).join(' '), (a.files || []).join(' ')].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+  function linkIcon(label) {
+    if (/유튜브|youtube/i.test(label)) return 'play';
+    if (/PDF/i.test(label)) return 'download';
+    return 'link';
+  }
+  function archiveCardHtml(a) {
+    const open = !!S.expanded[a.id];
+    const sum = a.summary || [];
+    const longSum = sum.length > 2 || sum.some((s) => s.length > 110);
+    const sumHtml = sum.length
+      ? '<ul class="asum">' + sum.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>' +
+        (longSum ? '<button type="button" class="amore" data-more="' + esc(a.id) + '">' + (open ? '요약 접기' : '요약 더 보기 (' + sum.length + '개)') + glyph(open ? 'chevron-up' : 'chevron-down', 16) + '</button>' : '')
+      : '';
+    const kwHtml = (a.keywords && a.keywords.length)
+      ? '<div class="kw">' + a.keywords.map((k) => '<span>' + esc(k) + '</span>').join('') + '</div>' : '';
+    const filesHtml = (a.files && a.files.length)
+      ? '<div class="afiles">' + a.files.map((f) => '<span class="afile">' + glyph('book', 16) + '<span>' + esc(f) + '</span></span>').join('') + '</div>' : '';
+    const linksHtml = (a.links || []).map((l) =>
+      '<a class="alink" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + glyph(linkIcon(l.label), 18) + '<span>' + esc(l.label) + '</span></a>'
+    ).join('');
+    return '<article class="acard' + (open ? '' : ' collapsed') + '" data-arc="' + esc(a.id) + '">' +
+      '<div class="ahead">' +
+        '<span class="adate">' + glyph('calendar', 14) + ' ' + esc(a.date) + '</span>' +
+        '<span class="acat"><i class="dot" style="--c:' + (CAT_COLOR[a.cat] || 'var(--quiet)') + '"></i>' + esc(a.cat) + '</span>' +
+        '<span class="tag">' + esc(a.type) + '</span>' +
+      '</div>' +
+      '<h3 class="a-title">' + esc(a.heading) + '</h3>' +
+      (a.title && a.title !== a.heading ? '<p class="a-full">' + esc(a.title) + '</p>' : '') +
+      sumHtml + kwHtml + filesHtml +
+      '<div class="aacts">' + linksHtml + arcStates(a.id) + '</div>' +
+    '</article>';
+  }
+  function renderArchive() {
+    const list = filteredArchive();
+    $('#arc-count').textContent = list.length === ARCHIVE_DATA.length
+      ? '전체 ' + ARCHIVE_DATA.length + '건'
+      : list.length + '건 표시 중 · 전체 ' + ARCHIVE_DATA.length + '건';
+    $('#arc-list').innerHTML = list.length
+      ? list.map(archiveCardHtml).join('')
+      : '<p class="empty">조건에 맞는 공부자료가 없어요.<br>분류·유형 필터를 바꾸거나 검색어를 지워 보세요.</p>';
+  }
+
+  // ── 상세 시트 ───────────────────────────────────────────────
+  let sheetId = null;
+  function openSheet(id) {
+    const b = bookById[id];
+    if (!b) return;
+    sheetId = id;
+    const combos = (b.combos || []).map((cid) => comboById[cid]).filter(Boolean);
+    const comboHtml = combos.length
+      ? '<div class="tags" style="gap:8px">' + combos.map((c) => '<button type="button" class="scombo" data-goc="' + esc(c.id) + '">' + esc(c.num + ' ' + c.name) + glyph('chevron-right', 16) + '</button>').join('') + '</div>'
+      : '<p style="color:var(--quiet);font-size:13px">아직 조합에 들어 있지 않아요.</p>';
+    $('#sheet-body').innerHTML =
+      '<div class="shead">' +
+        '<img class="scov" src="' + esc(b.cover) + '" alt="' + esc(b.name) + ' 표지" width="92" height="124">' +
+        '<div class="shead-t">' +
+          '<h2 id="sheet-title">' + esc(b.name) + '</h2>' +
+          '<div class="bmeta"><i class="dot" style="--c:' + (SUBJ_COLOR[b.subj] || 'var(--quiet)') + '"></i>' + esc(b.subj) + ' · ' + esc(b.kind) + ' · ' + esc(b.pub) + '</div>' +
+          '<div class="tags">' + bookTags(b) + '</div>' +
+        '</div>' +
+        '<button type="button" class="sclose" id="sheet-close" aria-label="닫기">' + glyph('x', 20) + '</button>' +
+      '</div>' +
+      '<section class="ssec"><h3>핵심 특징</h3><p>' + esc(b.detail) + '</p></section>' +
+      '<section class="ssec"><h3>윤기 적용 팁</h3><p class="tip">' + esc(b.tip) + '</p></section>' +
+      '<section class="ssec"><h3>들어 있는 추천 조합</h3>' + comboHtml + '</section>' +
+      '<section class="ssec"><h3>내 상태 — 찜 · 보유중 · 완료</h3><div class="bstates" style="margin-top:0">' + bookStates(id, false) + '</div></section>' +
+      '<p class="sfoot">전자책·구독: ' + esc(b.ebook) + ' · 유형: ' + esc((b.types || []).join(', ')) + '<br>표지는 교보문고 도서 정보 기준이에요.</p>';
+    $('#sheet-back').classList.add('open');
+    $('#sheet').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    $('#sheet').scrollTop = 0;
+  }
+  function closeSheet() {
+    sheetId = null;
+    $('#sheet').classList.remove('open');
+    $('#sheet-back').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // ── 탭 ──────────────────────────────────────────────────────
+  function setTab(tab, keepScroll) {
+    S.tab = tab;
+    sset('sh.tab', tab);
+    $$('.tab').forEach((b) => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('.tabsec').forEach((sec) => { sec.hidden = sec.id !== 'tab-' + tab; });
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+
+  // ── 이벤트 (위임) ────────────────────────────────────────────
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+
+    // 탭
+    const tab = t.closest('[data-tab]');
+    if (tab) { setTab(tab.dataset.tab); return; }
+
+    // 교재 상태 토글
+    const st = t.closest('[data-st]');
+    if (st) {
+      e.stopPropagation();
+      const id = st.dataset.id; const k = st.dataset.st;
+      const next = !lget(bKey(id, k));
+      lset(bKey(id, k), next);
+      syncBookState(id, k, next);
+      return;
+    }
+
+    // 공부자료 상태 토글
+    const ast = t.closest('[data-ast]');
+    if (ast) {
+      const id = ast.dataset.id; const k = ast.dataset.ast;
+      const next = !lget(aKey(id, k));
+      lset(aKey(id, k), next);
+      $$('[data-ast="' + k + '"][data-id="' + id + '"]').forEach((btn) => {
+        btn.classList.toggle('is-on', next);
+        btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      });
+      return;
+    }
+
+    // 공부자료 요약 펼치기
+    const more = t.closest('[data-more]');
+    if (more) {
+      const id = more.dataset.more;
+      S.expanded[id] = !S.expanded[id];
+      renderArchive();
+      return;
+    }
+
+    // 필터 칩
+    const chip = t.closest('.chip[data-fk]');
+    if (chip) {
+      const k = chip.dataset.fk; const v = chip.dataset.fv;
+      if (k === 'subj' || k === 'kind' || k === 'diff' || k === 'btype') {
+        S[k] = v;
+        if (S.combo) S.combo = null;   // 다른 필터를 만지면 조합 필터 해제
+        renderBooks();
+      } else if (k === 'acat') {
+        S.acat = v; renderArchive();
+      } else if (k === 'atype') {
+        S.atype = v; renderArchive();
+      }
+      syncAllChips();
+      return;
+    }
+
+    // 보기 전환
+    if (t.closest('#viewtoggle')) {
+      S.view = (currentView() === 'card') ? 'table' : 'card';
+      sset('sh.view', S.view);
+      renderBooks();
+      return;
+    }
+
+    // 조합 보기 / 해제
+    const go = t.closest('[data-combo]');
+    if (go) { applyCombo(go.dataset.combo); return; }
+    if (t.closest('#combo-clear')) { clearCombo(); return; }
+
+    // 시트 안 조합으로 이동
+    const goc = t.closest('[data-goc]');
+    if (goc) {
+      const cid = goc.dataset.goc;
+      closeSheet();
+      setTab('combos', true);
+      setTimeout(() => {
+        const el = document.getElementById('combo-' + cid);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      return;
+    }
+
+    // 시트 닫기
+    if (t.closest('#sheet-close') || t.id === 'sheet-back') { closeSheet(); return; }
+
+    // 교재 상세 열기
+    const opener = t.closest('[data-open]');
+    if (opener) { openSheet(opener.dataset.open); return; }
+
+    // 검색 지우기
+    if (t.closest('#book-q-clear')) {
+      S.q = ''; $('#book-q').value = ''; $('#book-q-clear').classList.remove('show'); renderBooks(); $('#book-q').focus(); return;
+    }
+    if (t.closest('#arc-q-clear')) {
+      S.aq = ''; $('#arc-q').value = ''; $('#arc-q-clear').classList.remove('show'); renderArchive(); $('#arc-q').focus(); return;
+    }
+  });
+
+  // 검색 입력
+  $('#book-q').addEventListener('input', (e) => {
+    S.q = e.target.value;
+    $('#book-q-clear').classList.toggle('show', !!S.q);
+    if (S.combo) { S.combo = null; syncAllChips(); }
+    renderBooks();
+  });
+  $('#arc-q').addEventListener('input', (e) => {
+    S.aq = e.target.value;
+    $('#arc-q-clear').classList.toggle('show', !!S.aq);
+    renderArchive();
+  });
+
+  // 키보드: ESC로 시트 닫기
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sheetId) closeSheet();
+  });
+
+  // 리사이즈: data-wide 갱신, 필요하면 다시 그리기
+  let raf = null;
+  let lastWide = null;
+  window.addEventListener('resize', () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const wide = window.matchMedia('(min-width: 760px)').matches;
+      if (wide !== lastWide) { lastWide = wide; document.documentElement.toggleAttribute('data-wide', wide); renderBooks(); }
+    });
+  });
+
+  // ── 시작 ────────────────────────────────────────────────────
+  lastWide = applyWide();
+  buildChips();
+  renderCombos();
+  renderArchive();
+  renderBooks();
+  setTab(S.tab, true);
+  $('#tcount-books').textContent = BOOKS_DATA.length;
+  $('#tcount-combos').textContent = COMBOS.length;
+  $('#tcount-archive').textContent = ARCHIVE_DATA.length;
+})();
+</script>
+</body>
+</html>
