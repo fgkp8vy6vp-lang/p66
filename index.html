@@ -20,6 +20,8 @@
   - 고칠 곳: ① CONFIG(설정) ② CURRICULUM(교재 단원 목록). 그 아래는 화면 코드입니다.
   - 탭: 오늘 · 시간(순공 타이머 + 고정 시간표) · 달력 · 진도 · 가이드
   - 시간 기록도 같은 백업 JSON 에 들어갑니다(study:·blocks·bchk: 키).
+  - v7 (2026-12-22 시작): 1일차 = 12/22(화) · 한능검 6강~ · 문학 DAY 3~ · 어휘 DAY 5~ · 영어 1일차.
+    이미 끝낸 진도는 books[].presetDone 으로 반영(1회독은 그다음 DAY부터 배정).
   - v6 (노베에서 인서울): 집중도(상/중/하) · 순공 기준(평일 3h·주말 5h) ·
     당일 백지복습/누적복습 · 둠스데이 퀘스트 XP · 오늘의 보상 · 습관 점검표 20 · 환경 체크.
     새 키: focus:·bfocus:·rev:·lec:·reward:·env:·habits (모두 같은 백업 JSON 에 포함)
@@ -1271,7 +1273,7 @@ const CONFIG = {
   /* 앱 기본 정보 */
   app: {
     title: '겨울방학 계획',
-    start: '2026-12-17',          /* 계획 시작일 — 오늘(12/17)이 1일차 (기록 키는 '날짜_교재_번호'라 그대로 호환) */
+    start: '2026-12-22',          /* 계획 시작일 — 12/22(화)이 1일차 (기록 키는 '날짜_교재_번호'라 그대로 호환) */
     end:   '2027-02-28',          /* 방학 마지막 날 */
     defaultTab: 'today'
   },
@@ -1353,9 +1355,9 @@ const CONFIG = {
      ------------------------------------------------------------------ */
   books: [
     { id:'history', subject:'history', kind:'history', emoji:'📕', name:'한능검 40강 + 기출', short:'한능검',
-      start:'2026-12-17', presetDone:2, totalLec:40,
+      start:'2026-12-22', presetDone:5, totalLec:40,   /* 1~5강 완료 → 6강부터 */
       groups:[
-        { label:'개념 강의', days:24, unitsKey:'historyConcept', lec:true,
+        { label:'개념 강의', days:25, unitsKey:'historyConcept', lec:true,   /* 남은 35강을 18일 — 하루 최대 2강 */
           review:'오늘 강의 판서 정리 + 별 채우기' },
         { label:'7일의 기적', days:7, unitsKey:'historySeven' },
         { label:'기출 500제', days:20, unitsKey:'historyGichul',
@@ -1364,27 +1366,27 @@ const CONFIG = {
       ] },
 
     { id:'lit', subject:'korean', kind:'passes', emoji:'📖', name:'자이스토리 문학 독해 3', short:'문학 독해',
-      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-17', dows:null,
+      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-22', dows:null, presetDone:2, /* DAY 1~2 완료 → DAY 3부터 */
       passes:[ {label:'1회독', days:23}, {label:'2회독(오답)', days:23},
                {label:'3회독(실전)', days:23}, {label:'최종 점검', days:10} ] },
 
     { id:'vocab', subject:'korean', kind:'passes', emoji:'🔤', name:'자이스토리 어휘 2', short:'어휘',
-      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-17', dows:null,
+      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-22', dows:null, presetDone:4, /* DAY 1~4 완료 → DAY 5부터 */
       passes:[ {label:'1회독', days:21}, {label:'2회독(틀린 어휘)', days:21},
-               {label:'3회독(문맥 확인)', days:21}, {label:'4회독(최종)', days:16} ] },
+               {label:'3회독(문맥 확인)', days:21}, {label:'4회독(최종)', days:20} ] },   /* 46일 — 4회독 11일 */
 
     /* 영어 = 문법 · 단어 · 독해 3파트 (집공부 비중 20% → 하루 부담 가볍게) */
     { id:'eng_gram', subject:'english', kind:'passes', emoji:'✏️', name:'영어 문법',
-      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-17', dows:[2,5], /* 화·금 */
+      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-22', dows:[2,5], /* 화·금 · 12/22 1일차 */
       passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:35} ] },
 
     { id:'eng_word', subject:'english', kind:'passes', emoji:'🔠', name:'영어 단어',
-      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-17', dows:null, /* 매일 30개 */
+      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-22', dows:null, /* 매일 30개 · 12/22 단어 1~30 */
       passes:[ {label:'1회독', days:20}, {label:'2회독', days:20},
                {label:'3회독', days:20}, {label:'4회독(최종)', days:16} ] },
 
     { id:'eng_read', subject:'english', kind:'passes', emoji:'📄', name:'영어 독해',
-      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-17', dows:[3,6], /* 수·토 */
+      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-22', dows:[3,6], /* 수·토 · 첫날 12/23 */
       passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:35} ] }
   ]
 };
@@ -1394,11 +1396,8 @@ const CONFIG = {
    ========================================================================== */
 const CURRICULUM = {
 
-  /* 한능검 — 3강부터(1~2강은 이미 들음) */
+  /* 한능검 — 6강부터(1~5강은 이미 들음 · presetDone 5) */
   historyConcept: [
-    '3강 · 여러 나라의 성장 (고조선·부여·고구려·옥저·동예·삼한)',
-    '4강 · 삼국 초기 ~ 4세기 백제 전성기',
-    '5강 · 5세기 고구려 · 6세기 신라 전성기',
     '6강 · 가야 연맹과 삼국의 대외 항쟁',
     '7강 · 삼국의 경제·사회·문화',
     '8강 · 삼국 통일과 신라 중대·하대',
@@ -1708,9 +1707,11 @@ function bookPhases(b) {
   }
   const passes = (b.passes && b.passes.length) ? b.passes : [{ label: '1회독' }];
   const T = bookUnits(b);
-  return passes.map(function (p) {
+  /* presetDone = 시작 전에 이미 끝낸 DAY 수 — 1회독은 그다음 DAY부터 배정한다 */
+  const done0 = Math.max(0, Math.min(T - 1, b.presetDone || 0));
+  return passes.map(function (p, pi) {
     return { kind: 'pass', label: p.label || '1회독', weight: Math.max(1, parseInt(p.days, 10) || T),
-             count: T, prefix: b.unitPrefix || 'DAY' };
+             count: T, prefix: b.unitPrefix || 'DAY', from: pi === 0 ? done0 + 1 : 1 };
   });
 }
 
@@ -1759,11 +1760,13 @@ function placePhase(plan, b, ph, span) {
   if (!n) return;
   if (ph.kind === 'pass') {
     const T = Math.max(1, ph.count);
+    const from = Math.max(1, Math.min(T, ph.from || 1));   /* 시작 전에 끝낸 DAY 는 건너뛴다 */
+    const rem = T - from + 1;
     for (let i = 0; i < n; i++) {
-      const a = Math.round(i * T / n), z = Math.round((i + 1) * T / n);
+      const a = Math.round(i * rem / n), z = Math.round((i + 1) * rem / n);
       if (z <= a) continue;
       const us = [];
-      for (let k = a; k < z; k++) us.push(k + 1);
+      for (let k = a; k < z; k++) us.push(from + k);
       const parts = us.map(function (u) { return unitOf(b, u); });
       const one = (us.length === 1);
       const lbl = ph.prefix + ' ' + us[0] + (one ? '' : '~' + us[us.length - 1]);
