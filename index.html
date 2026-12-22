@@ -20,6 +20,9 @@
   - 고칠 곳: ① CONFIG(설정) ② CURRICULUM(교재 단원 목록). 그 아래는 화면 코드입니다.
   - 탭: 오늘 · 시간(순공 타이머 + 고정 시간표) · 달력 · 진도 · 가이드
   - 시간 기록도 같은 백업 JSON 에 들어갑니다(study:·blocks·bchk: 키).
+  - v8 (방학 전 적응기): 방학식 12/30(수) 전 12/22(화)~12/30(수)은 한능검만(국어·영어 진도 없음).
+    겨울방학 시작 12/31(목)부터 문학 DAY 3~ · 어휘 DAY 5~ · 영어 1일차(단어 1~30 · 문법 CH 1~ · 독해 지문 1~).
+    상단 배지(#phase-badge)로 단계 안내 표시 · 방학 전 적응기에는 오늘 화면 시간 배분도 한능검만.
   - v7 (2026-12-22 시작): 1일차 = 12/22(화) · 한능검 6강~ · 문학 DAY 3~ · 어휘 DAY 5~ · 영어 1일차.
     이미 끝낸 진도는 books[].presetDone 으로 반영(1회독은 그다음 DAY부터 배정).
   - v6 (노베에서 인서울): 집중도(상/중/하) · 순공 기준(평일 3h·주말 5h) ·
@@ -339,6 +342,16 @@ body{
 [data-theme=dark] #h-dday{background:linear-gradient(90deg,#FF5A5A,#B32127);color:#fff}
 .iconbtn{border-color:rgba(227,167,60,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .iconbtn:active{color:var(--mf-red)}
+
+/* v8 · 방학 단계 배지 — 12/22~12/30 한능검만 → 12/31 방학부터 국어·영어 */
+.phasebar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 11px;border-radius:13px;
+  background:var(--card);background-image:linear-gradient(135deg,var(--goldSoft),rgba(0,0,0,0) 72%);border:1px solid rgba(227,167,60,.45);
+  font-size:11.5px;font-weight:800;line-height:1.5;letter-spacing:-.2px;word-break:keep-all;color:var(--txt)}
+.phasebar .pico{font-size:15px;flex:0 0 auto;line-height:1.2}
+.phasebar b{color:#B4740A}
+[data-theme=dark] .phasebar b{color:var(--gold)}
+.phasebar.post{background:var(--card);background-image:linear-gradient(135deg,var(--greenSoft),rgba(0,0,0,0) 72%);border-color:rgba(30,158,99,.42)}
+.phasebar.post b{color:var(--green)}
 
 /* 탭 바 — 둠 그린·골드 프레임 위 마블 레드 활성 탭 */
 .seg{background:linear-gradient(180deg,#1B2432,#0C1118);border:1px solid rgba(227,167,60,.26);
@@ -891,6 +904,9 @@ html[data-theme=light] .wkgb{background:rgba(0,0,0,.04)}
     </div>
   </header>
 
+  <!-- v8 · 방학 단계 안내 배지 (renderToday → renderPhaseBadge) -->
+  <div class="phasebar" id="phase-badge" style="display:none"></div>
+
   <nav class="seg">
     <button id="tab-today" class="on" onclick="setTab('today')"><span>✅</span>오늘</button>
     <button id="tab-time" onclick="setTab('time')"><span>⏱</span>시간</button>
@@ -1289,6 +1305,15 @@ const CONFIG = {
     tailFrom: '2027-02-14'    /* 시험 다음 날부터는 자유 복습 한 줄 */
   },
 
+  /* v8 · 방학 전 적응기 — 방학식 12/30(수) 전 12/22(화)~12/30(수)은 한능검만 집중,
+     겨울방학 시작 12/31(목)부터 국어·영어 본격 시작 */
+  vacation: {
+    schoolEnd: '2026-12-30',
+    from: '2026-12-31',
+    badgePre: '방학 전 적응기 (12/22~12/30) · 한능검만 집중 / 국어·영어는 12/31 방학부터',
+    badgePost: '겨울방학 시작 (12/31~) · 한능검 + 국어 + 영어 본격 시작'
+  },
+
   /* 하루 집공부 시간 배분 — 50 : 30 : 20 (합계 180분 = 3시간) */
   budget: { totalMinutes: 180 },
 
@@ -1366,28 +1391,30 @@ const CONFIG = {
       ] },
 
     { id:'lit', subject:'korean', kind:'passes', emoji:'📖', name:'자이스토리 문학 독해 3', short:'문학 독해',
-      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-22', dows:null, presetDone:2, /* DAY 1~2 완료 → DAY 3부터 */
-      passes:[ {label:'1회독', days:23}, {label:'2회독(오답)', days:23},
-               {label:'3회독(실전)', days:23}, {label:'최종 점검', days:10} ] },
+      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-31', dows:null, presetDone:2, /* v8 · 12/31 방학부터 DAY 3~ (DAY 1~2 완료) */
+      /* 남은 단원 수(21·23·23·23)에 맞춘 비중 — 38일 창에서 하루 최대 3 DAY */
+      passes:[ {label:'1회독', days:21}, {label:'2회독(오답)', days:23},
+               {label:'3회독(실전)', days:23}, {label:'최종 점검', days:23} ] },
 
     { id:'vocab', subject:'korean', kind:'passes', emoji:'🔤', name:'자이스토리 어휘 2', short:'어휘',
-      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-22', dows:null, presetDone:4, /* DAY 1~4 완료 → DAY 5부터 */
-      passes:[ {label:'1회독', days:21}, {label:'2회독(틀린 어휘)', days:21},
-               {label:'3회독(문맥 확인)', days:21}, {label:'4회독(최종)', days:20} ] },   /* 46일 — 4회독 11일 */
+      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-31', dows:null, presetDone:4, /* v8 · 12/31 방학부터 DAY 5~ (DAY 1~4 완료) */
+      /* 남은 단원 수(17·21·21·21)에 맞춘 비중 — 38일 창에서 하루 최대 3 DAY */
+      passes:[ {label:'1회독', days:17}, {label:'2회독(틀린 어휘)', days:21},
+               {label:'3회독(문맥 확인)', days:21}, {label:'4회독(최종)', days:21} ] },
 
     /* 영어 = 문법 · 단어 · 독해 3파트 (집공부 비중 20% → 하루 부담 가볍게) */
     { id:'eng_gram', subject:'english', kind:'passes', emoji:'✏️', name:'영어 문법',
-      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-22', dows:[2,5], /* 화·금 · 12/22 1일차 */
-      passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:35} ] },
+      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-31', dows:[2,5], /* 화·금 · v8 12/31 방학부터 (첫 문법 1/1 금) */
+      passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:42} ] },
 
     { id:'eng_word', subject:'english', kind:'passes', emoji:'🔠', name:'영어 단어',
-      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-22', dows:null, /* 매일 30개 · 12/22 단어 1~30 */
-      passes:[ {label:'1회독', days:20}, {label:'2회독', days:20},
-               {label:'3회독', days:20}, {label:'4회독(최종)', days:16} ] },
+      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-31', dows:null, /* 매일 30개 · v8 12/31 단어 1~30 */
+      passes:[ {label:'1회독', days:13}, {label:'2회독', days:13},
+               {label:'3회독', days:12}, {label:'4회독(최종)', days:12} ] },
 
     { id:'eng_read', subject:'english', kind:'passes', emoji:'📄', name:'영어 독해',
-      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-22', dows:[3,6], /* 수·토 · 첫날 12/23 */
-      passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:35} ] }
+      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-31', dows:[3,6], /* 수·토 · v8 첫 독해 1/2 토 */
+      passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:42} ] }
   ]
 };
 
@@ -1718,6 +1745,11 @@ function bookPhases(b) {
 /* 정규 진도가 들어가는 날 — 일요일(restDows)은 통째로 비우고, 교재 요일(dows)도 지킨다 */
 function isRestDow(dow) { return (CONFIG.plan.restDows || []).indexOf(dow) >= 0; }
 function isRestDay(d) { return isRestDow(dowOf(d)); }
+/* v8 · 방학 전 적응기(12/22~12/30) — 이 기간에는 한능검만 하고 국어·영어는 12/31 방학부터 */
+function isPreVacation(d) {
+  const v = CONFIG.vacation;
+  return !!(v && d >= CONFIG.app.start && d <= v.schoolEnd);
+}
 function restDowLabel() {
   return (CONFIG.plan.restDows || []).map(function (n) { return DOWS[n] + '요일'; }).join('·');
 }
@@ -1949,6 +1981,21 @@ function renderHeader() {
     CONFIG.subjects.map(function (s) { return s.name + ' ' + s.weight; }).join(' · ');
 }
 
+/* v8 · 상단 방학 단계 배지 — 12/22~12/30 한능검만 / 12/31 방학부터 국어·영어 */
+function renderPhaseBadge(d) {
+  const b = el('phase-badge');
+  if (!b) return;
+  const v = CONFIG.vacation;
+  if (!v || d < CONFIG.app.start || d > CONFIG.exam.date) { b.style.display = 'none'; b.innerHTML = ''; return; }
+  const pre = d <= v.schoolEnd;
+  const txt = pre ? v.badgePre : v.badgePost;
+  const cut = txt.indexOf(' · ');
+  b.style.display = '';
+  b.className = 'phasebar ' + (pre ? 'pre' : 'post');
+  b.innerHTML = '<span class="pico">' + (pre ? '🛡️' : '🎒') + '</span><span><b>' +
+    esc(cut > 0 ? txt.slice(0, cut) : txt) + '</b>' + esc(cut > 0 ? txt.slice(cut) : '') + '</span>';
+}
+
 function renderStrip() {
   const ds = dates(CONFIG.app.start, CONFIG.app.end);
   let h = '';
@@ -2005,24 +2052,35 @@ function renderToday() {
   const p1 = el('prio-1-sub');
   if (p1) p1.textContent = rest ? esc(restDowLabel()) + ' · 쉬는 날' : '오늘 ' + st.n + '개 · ' + st.done + ' 완료';
 
-  /* 시간 배분 스택바 */
+  /* v8 · 상단 방학 단계 배지 (선택한 날짜 기준) */
+  renderPhaseBadge(d);
+
+  /* 그날 목록 — 일요일은 비우고, 방학 전 적응기에는 한능검만 담겨 있다 */
+  const list = dayList(d);
+
+  /* 시간 배분 스택바 — 그날 실제로 있는 과목만 (방학 전 적응기 = 한능검 100%) */
   const bb = el('budget-bar');
   const bl = el('budget-legend');
   if (bb && bl) {
     bb.style.display = rest ? 'none' : '';
     bl.style.display = rest ? 'none' : '';
-    bb.innerHTML = CONFIG.subjects.map(function (s) {
+    const have = {};
+    list.forEach(function (it) { if (!it.rest) have[subjectOf(it)] = 1; });
+    const shown = CONFIG.subjects.filter(function (s) { return have[s.id]; });
+    const subs = shown.length ? shown : CONFIG.subjects;
+    const wSum = subs.reduce(function (a, s) { return a + s.weight; }, 0) || 1;
+    bb.innerHTML = subs.map(function (s) {
       const cls = s.id === 'history' ? 'bh' : (s.id === 'korean' ? 'bk' : 'be');
-      return '<i class="' + cls + '" style="width:' + s.weight + '%"></i>';
+      return '<i class="' + cls + '" style="width:' + Math.round(s.weight / wSum * 100) + '%"></i>';
     }).join('');
-    bl.innerHTML = CONFIG.subjects.map(function (s) {
+    bl.innerHTML = subs.map(function (s) {
+      const pct = Math.round(s.weight / wSum * 100);
       return '<span style="color:var(--' + (s.id === 'history' ? 'blue' : (s.id === 'korean' ? 'violet' : 'green')) + ')">' +
-        s.emoji + ' ' + esc(s.name) + ' ' + s.weight + '% · ' + s.minutes + '분</span>';
+        s.emoji + ' ' + esc(s.name) + ' ' + pct + '% · ' + s.minutes + '분</span>';
     }).join('');
   }
 
   /* 과목별 블록 — 일요일은 비우고, 대신 '휴식일 + 밀린 것 보충' 카드를 보여 준다 */
-  const list = dayList(d);
   let h = rest ? renderRestDay(d) : (d === CONFIG.exam.date ? renderExamDay(d) : '');
   CONFIG.subjects.forEach(function (s) {
     h += renderSubjectBlock(s, list, d);
@@ -2139,13 +2197,17 @@ function missedItems(d) {
 
 function renderRestDay(d) {
   const missed = missedItems(d);
+  const pre = isPreVacation(d);
   let h = '<div class="card restday">' +
     '<div class="rdtop"><span class="rdico">🌤</span><div>' +
       '<b class="rdttl">오늘은 ' + esc(restDowLabel()) + ' · 정규 진도 휴식일</b>' +
-      '<div class="sub">오늘 정규 진도는 <b>0개</b> — 한능검·국어·영어 모두 월~토로 다시 나눠 담았어요. 푹 쉬세요.</div>' +
+      '<div class="sub">' + (pre
+        ? '오늘 정규 진도는 <b>0개</b> — 방학 전 적응기라 <b>한능검만</b> 월~토로 나눠 담았어요. 국어·영어는 ' + esc(mdOf(CONFIG.vacation.from)) + ' 방학부터. 푹 쉬세요.'
+        : '오늘 정규 진도는 <b>0개</b> — 한능검·국어·영어 모두 월~토로 다시 나눠 담았어요. 푹 쉬세요.') + '</div>' +
     '</div></div>' +
     '<div class="rdchips">' +
-      '<span class="chip blue">📕 한능검 50 · 📖 국어 30 · 🔤 영어 20</span>' +
+      (pre ? '<span class="chip blue">🛡️ 방학 전 적응기 · 한능검만 집중</span>'
+           : '<span class="chip blue">📕 한능검 50 · 📖 국어 30 · 🔤 영어 20</span>') +
       '<span class="chip gold">⏱ 시간 칸 · 타이머는 오늘도 그대로</span>' +
     '</div></div>';
   /* 밀린 것 보충은 '선택' — 일요일 화면에 진도처럼 보이지 않게 접어 둔다 */
@@ -2187,7 +2249,12 @@ function renderTimeBrief() {
     const rest = isRestDay(d);
     let h = '<div class="thd"><b>⏰ 목표 완료 시각</b><span class="cnt">' +
       (rest ? '쉬는 날 · 자유' : '그 시각까지') + '</span></div><div class="goals">';
-    CONFIG.subjects.forEach(function (s) {
+    const dItems = dayList(d).filter(function (it) { return !it.rest; });
+    const haveGoal = {};
+    dItems.forEach(function (it) { haveGoal[subjectOf(it)] = 1; });
+    /* v8 · 방학 전 적응기처럼 그날 없는 과목(국어·영어)은 목표 시각 칸도 띄우지 않는다 */
+    const goalSubs = CONFIG.subjects.filter(function (s) { return rest || haveGoal[s.id]; });
+    (goalSubs.length ? goalSubs : CONFIG.subjects).forEach(function (s) {
       const target = Store.get('time:' + d + ':' + s.id) || s.target;
       const items = dayList(d).filter(function (it) { return subjectOf(it) === s.id && !it.rest; });
       const done = items.filter(function (it) { return (state.checked[it.key] || 0) > 0; }).length;
@@ -2419,7 +2486,7 @@ function renderCal() {
 }
 function monthNote(ym) {
   const map = {
-    '2026-12': '시작 · 문학/어휘 1회독 · 영어 시작',
+    '2026-12': '12/22 시작 · 12/30 방학식 전까지 한능검만 · 12/31 국어·영어 시작',
     '2027-01': '원서접수 1/12 · 기출 500제',
     '2027-02': '2/13 한능검 시험'
   };
@@ -2601,6 +2668,7 @@ function renderGuide() {
     '과목 비중 ' + CONFIG.subjects.map(function (s) { return s.name + ' ' + s.weight; }).join(' : ') +
     ' (하루 ' + CONFIG.budget.totalMinutes + '분 기준)<br>' +
     '수학은 학원에서 하므로 앱에 넣지 않았어요. 영어는 문법 · 단어 · 독해 3파트로 나눴습니다.<br>' +
+    '🛡️ v8(방학 전 적응기): 방학식 ' + CONFIG.vacation.schoolEnd + ' 전까지(12/22~12/30)는 한능검만 집중 · 국어·영어는 ' + CONFIG.vacation.from + ' 방학부터 시작.<br>' +
     '⏱ 시간 탭: 과목별 순공 타이머(스톱워치·25분·50분·직접) + 날짜별 고정 시간표 + 코드 붙여넣기.<br>' +
     '⚡ v6(노베에서 인서울): 순공 기준 평일 3시간 · 주말 5시간(인강·학원 제외) · 집중도(상/중/하) · 📝 당일 백지복습 · 🔁 누적복습 · 둠스데이 퀘스트 XP · 오늘의 보상 · 습관 점검표 20 · 환경 체크.';
 }
