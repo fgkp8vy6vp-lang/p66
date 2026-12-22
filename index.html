@@ -20,6 +20,13 @@
   - 고칠 곳: ① CONFIG(설정) ② CURRICULUM(교재 단원 목록). 그 아래는 화면 코드입니다.
   - 탭: 오늘 · 시간(순공 타이머 + 고정 시간표) · 달력 · 진도 · 가이드
   - 시간 기록도 같은 백업 JSON 에 들어갑니다(study:·blocks·bchk: 키).
+  - v9 (12/23 시작 · 요일별 로테이션 새 판 · 한능검 하이브리드): 1일차 = 12/23(수).
+    한능검 6~40강을 1/11(월)까지 완주 — 큰별쌤(최태성) 별별한국사 심화 6~40강 + 책/별 채우기 (하루 2강, 1/11 38~40강 3강).
+    12/30(수) 방학식 전(12/23~12/30)은 한능검만(6~19강) → 12/31(목) 방학부터 요일별 로테이션:
+      한능검(매일) + 국어(월·수·금: 문학·어휘) / 영어(화·목·토: 단어 하루 30개·문법·독해). 일요일은 전 기간 휴식.
+    기출·파이널(1/12~2/12): 문동균 1/4 특강 6강(1/12~1/15) → 기출 600제·CBT + 오답 정리(1/16~2/10) → 전날 복습(2/11~2/12) → 2/13 시험.
+    시험 뒤 2/15~2/27은 예비 중3 국어·영어 마무리 집중(매일 3회독). 배지(#phase-badge)는 3단계.
+    엔진: b.until(교재별 마감일) · groups[].extraLast(나머지 강의는 마지막 날에) · phaseOf(d).
   - v8 (방학 전 적응기): 방학식 12/30(수) 전 12/22(화)~12/30(수)은 한능검만(국어·영어 진도 없음).
     겨울방학 시작 12/31(목)부터 문학 DAY 3~ · 어휘 DAY 5~ · 영어 1일차(단어 1~30 · 문법 CH 1~ · 독해 지문 1~).
     상단 배지(#phase-badge)로 단계 안내 표시 · 방학 전 적응기에는 오늘 화면 시간 배분도 한능검만.
@@ -343,7 +350,7 @@ body{
 .iconbtn{border-color:rgba(227,167,60,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .iconbtn:active{color:var(--mf-red)}
 
-/* v8 · 방학 단계 배지 — 12/22~12/30 한능검만 → 12/31 방학부터 국어·영어 */
+/* v9 · 방학 단계 배지 — 12/23~12/30 한능검만 → 12/31~2/12 요일별 로테이션 → 2/14~ 시험 후 마무리 */
 .phasebar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 11px;border-radius:13px;
   background:var(--card);background-image:linear-gradient(135deg,var(--goldSoft),rgba(0,0,0,0) 72%);border:1px solid rgba(227,167,60,.45);
   font-size:11.5px;font-weight:800;line-height:1.5;letter-spacing:-.2px;word-break:keep-all;color:var(--txt)}
@@ -352,6 +359,8 @@ body{
 [data-theme=dark] .phasebar b{color:var(--gold)}
 .phasebar.post{background:var(--card);background-image:linear-gradient(135deg,var(--greenSoft),rgba(0,0,0,0) 72%);border-color:rgba(30,158,99,.42)}
 .phasebar.post b{color:var(--green)}
+.phasebar.postexam{background:var(--card);background-image:linear-gradient(135deg,var(--violetSoft),rgba(0,0,0,0) 72%);border-color:rgba(124,92,252,.42)}
+.phasebar.postexam b{color:var(--violet)}
 
 /* 탭 바 — 둠 그린·골드 프레임 위 마블 레드 활성 탭 */
 .seg{background:linear-gradient(180deg,#1B2432,#0C1118);border:1px solid rgba(227,167,60,.26);
@@ -904,7 +913,7 @@ html[data-theme=light] .wkgb{background:rgba(0,0,0,.04)}
     </div>
   </header>
 
-  <!-- v8 · 방학 단계 안내 배지 (renderToday → renderPhaseBadge) -->
+  <!-- v9 · 방학 단계 안내 배지 (renderToday → renderPhaseBadge · 3단계) -->
   <div class="phasebar" id="phase-badge" style="display:none"></div>
 
   <nav class="seg">
@@ -1050,7 +1059,7 @@ html[data-theme=light] .wkgb{background:rgba(0,0,0,.04)}
       <div class="mv-t">
         <span class="mv-b">SPIDER-MAN · BRAND NEW DAY</span>
         <b class="mv-n">달력</b>
-        <span class="mv-s">12.12 ~ 2.28 · 79일 겨울방학 작전</span>
+        <span class="mv-s">12.23 ~ 2.28 · 68일 겨울방학 작전</span>
       </div>
     </div>
 
@@ -1289,7 +1298,7 @@ const CONFIG = {
   /* 앱 기본 정보 */
   app: {
     title: '겨울방학 계획',
-    start: '2026-12-22',          /* 계획 시작일 — 12/22(화)이 1일차 (기록 키는 '날짜_교재_번호'라 그대로 호환) */
+    start: '2026-12-23',          /* v9 · 계획 시작일 — 12/23(수)이 1일차 (기록 키는 '날짜_교재_번호'라 그대로 호환) */
     end:   '2027-02-28',          /* 방학 마지막 날 */
     defaultTab: 'today'
   },
@@ -1302,16 +1311,17 @@ const CONFIG = {
   plan: {
     restDows: [0],            /* 정규 진도를 비우는 요일 (0=일요일) */
     deadline: '2027-02-12',   /* 이 날까지 모든 교재 단원 완주 (시험 전날) */
-    tailFrom: '2027-02-14'    /* 시험 다음 날부터는 자유 복습 한 줄 */
+    tailFrom: null            /* v9 · 시험 뒤 2/15~2/27은 국어·영어 마무리 교재(*_fin)로 채운다 */
   },
 
-  /* v8 · 방학 전 적응기 — 방학식 12/30(수) 전 12/22(화)~12/30(수)은 한능검만 집중,
-     겨울방학 시작 12/31(목)부터 국어·영어 본격 시작 */
+  /* v9 · 방학 3단계 — 12/23~12/30 방학 전 적응기(한능검만) → 12/31(목) 방학부터 요일별 로테이션 →
+     2/13 시험 뒤 2/14~2/28은 예비 중3 국어·영어 마무리 집중 */
   vacation: {
     schoolEnd: '2026-12-30',
     from: '2026-12-31',
-    badgePre: '방학 전 적응기 (12/22~12/30) · 한능검만 집중 / 국어·영어는 12/31 방학부터',
-    badgePost: '겨울방학 시작 (12/31~) · 한능검 + 국어 + 영어 본격 시작'
+    badgePre: '방학 전 적응기 (12/23~12/30) · 한능검만 집중 / 국어·영어는 12/31 방학부터',
+    badgePost: '겨울방학 본격기 (12/31~2/12) · 요일별 로테이션 — 월·수·금 국어 / 화·목·토 영어 + 한능검',
+    badgePostExam: '시험 후 마무리 (2/14~2/28) · 예비 중3 국어·영어 마무리 집중'
   },
 
   /* 하루 집공부 시간 배분 — 50 : 30 : 20 (합계 180분 = 3시간) */
@@ -1350,7 +1360,7 @@ const CONFIG = {
     { icon:'📵', title:'핸드폰은 다른 방',
       lines:['공부는 거실·식탁 같은 <b>열린 공간</b>에서.','옆에 두고 하는 건 집중 포기 선언.'] },
     { icon:'⏰', title:'몇 시까지 — 고정 시간표',
-      lines:['한능검 17:00 · 국어 19:00 · 영어 20:30.','매일 같은 시간에 같은 과목.'] }
+      lines:['한능검 17:00 · 국어(월·수·금) 19:00 · 영어(화·목·토) 20:30.','같은 요일, 같은 과목 — 요일별 로테이션.'] }
   ],
 
   /* 회독 색 규칙 (1~5회) */
@@ -1379,42 +1389,62 @@ const CONFIG = {
      passes[].days: 그 회독에 쓸 기간(달력 일수)
      ------------------------------------------------------------------ */
   books: [
-    { id:'history', subject:'history', kind:'history', emoji:'📕', name:'한능검 40강 + 기출', short:'한능검',
-      start:'2026-12-22', presetDone:5, totalLec:40,   /* 1~5강 완료 → 6강부터 */
+    /* v9 · 한능검 하이브리드 — 개념(12/23~1/11): 최태성 별별한국사 심화 6~40강 + 책·별 채우기
+       기출·파이널(1/12~2/12): 문동균 1/4 특강 → 기출 600제·CBT + 오답 정리 → 전날 복습(보조) */
+    { id:'history', subject:'history', kind:'history', emoji:'📕', name:'한능검 — 별별한국사 심화 + 문동균 1/4 특강 + 기출 600제', short:'한능검',
+      start:'2026-12-23', presetDone:5, totalLec:40,   /* 1~5강 완료 → 6강부터 */
+      /* 남은 학습일 45일(12/23~2/12, 일요일 제외) = 개념 17 + 1/4 특강 4 + 기출 600제 22 + 파이널 2 */
       groups:[
-        { label:'개념 강의', days:25, unitsKey:'historyConcept', lec:true,   /* 남은 35강을 18일 — 하루 최대 2강 */
-          review:'오늘 강의 판서 정리 + 별 채우기' },
-        { label:'7일의 기적', days:7, unitsKey:'historySeven' },
-        { label:'기출 500제', days:20, unitsKey:'historyGichul',
-          review:'틀린 문항 단권화 노트에 기록' },
-        { label:'파이널', days:12, unitsKey:'historyFinal' }
+        { label:'개념 · 별별한국사', days:17, unitsKey:'historyConcept', lec:true, extraLast:true, /* 12/23~1/11 · 2강씩 + 1/11 3강(38~40강) */
+          review:'오늘 강의 책 정리 + 별 채우기' },
+        { label:'문동균 1/4 특강', days:4, unitsKey:'historySpecial',   /* 1/12~1/15 · 6강을 4일에 */
+          review:'특강 필기 정리 + 교재 해당 부분 확인' },
+        { label:'기출 600제·CBT', days:22, unitsKey:'historyGichul',   /* 1/16~2/10 · 하루 27~28문항 */
+          review:'틀린 문항 오답 정리 — 단권화 노트에 기록' },
+        { label:'파이널', days:2, unitsKey:'historyFinal' }        /* 2/11~2/12 · 전날 복습 + 전야제 */
       ] },
 
+    /* v9 · 국어 = 월·수·금 로테이션 (12/31 목 방학 시작 → 첫 국어는 1/1 금 · 국어 날 19일: 1/1~2/12) */
     { id:'lit', subject:'korean', kind:'passes', emoji:'📖', name:'자이스토리 문학 독해 3', short:'문학 독해',
-      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-31', dows:null, presetDone:2, /* v8 · 12/31 방학부터 DAY 3~ (DAY 1~2 완료) */
-      /* 남은 단원 수(21·23·23·23)에 맞춘 비중 — 38일 창에서 하루 최대 3 DAY */
-      passes:[ {label:'1회독', days:21}, {label:'2회독(오답)', days:23},
-               {label:'3회독(실전)', days:23}, {label:'최종 점검', days:23} ] },
+      unitsKey:'lit', unitPrefix:'DAY', start:'2026-12-31', dows:[1,3,5], presetDone:2, /* DAY 1~2 완료 → 1/1 DAY 3~ */
+      /* 1회독 남은 21 DAY(9일) + 2회독 23 DAY(10일) = 하루 최대 3 DAY · 3회독은 2/15~ 마무리 교재(lit_fin) */
+      passes:[ {label:'1회독', days:9}, {label:'2회독(오답)', days:10} ] },
 
     { id:'vocab', subject:'korean', kind:'passes', emoji:'🔤', name:'자이스토리 어휘 2', short:'어휘',
-      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-31', dows:null, presetDone:4, /* v8 · 12/31 방학부터 DAY 5~ (DAY 1~4 완료) */
-      /* 남은 단원 수(17·21·21·21)에 맞춘 비중 — 38일 창에서 하루 최대 3 DAY */
-      passes:[ {label:'1회독', days:17}, {label:'2회독(틀린 어휘)', days:21},
-               {label:'3회독(문맥 확인)', days:21}, {label:'4회독(최종)', days:21} ] },
+      unitsKey:'vocab', unitPrefix:'DAY', start:'2026-12-31', dows:[1,3,5], presetDone:4, /* DAY 1~4 완료 → 1/1 DAY 5~ */
+      /* 1회독 남은 17 DAY(9일) + 2회독 21 DAY(10일) = 하루 최대 3 DAY */
+      passes:[ {label:'1회독', days:9}, {label:'2회독(틀린 어휘)', days:10} ] },
 
-    /* 영어 = 문법 · 단어 · 독해 3파트 (집공부 비중 20% → 하루 부담 가볍게) */
+    /* v9 · 영어 = 화·목·토 로테이션 — 문법(화·토 12일) · 독해(목·토 13일) · 단어(매일 1세트=30개) */
     { id:'eng_gram', subject:'english', kind:'passes', emoji:'✏️', name:'영어 문법',
-      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-31', dows:[2,5], /* 화·금 · v8 12/31 방학부터 (첫 문법 1/1 금) */
-      passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:42} ] },
+      unitsKey:'engGrammar', unitPrefix:'CH', start:'2026-12-31', dows:[2,6], /* 화·토 · 첫 문법 1/2 토 */
+      passes:[ {label:'1회독', days:6}, {label:'2회독(오답)', days:6} ] },   /* 12일 창 · 12챕터 × 2회독 = 하루 2챕터 */
 
     { id:'eng_word', subject:'english', kind:'passes', emoji:'🔠', name:'영어 단어',
-      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-31', dows:null, /* 매일 30개 · v8 12/31 단어 1~30 */
-      passes:[ {label:'1회독', days:13}, {label:'2회독', days:13},
-               {label:'3회독', days:12}, {label:'4회독(최종)', days:12} ] },
+      unitsKey:'engWord', unitPrefix:'SET', start:'2026-12-31', dows:null, until:'2027-02-27', /* 매일 1세트(30개) 고정 — 하루 최대 1세트 */
+      /* 3회독 × 13세트 = 39세트를 50일(12/31~2/27)에: 1·2회독은 13일씩 하루 1세트, 3회독은 1/30~2/27 24일에 13세트(격일) → 60개인 날 없음 */
+      passes:[ {label:'1회독', days:13}, {label:'2회독', days:13}, {label:'3회독', days:24} ] },
 
     { id:'eng_read', subject:'english', kind:'passes', emoji:'📄', name:'영어 독해',
-      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-31', dows:[3,6], /* 수·토 · v8 첫 독해 1/2 토 */
-      passes:[ {label:'1회독', days:42}, {label:'2회독(오답)', days:42} ] }
+      unitsKey:'engRead', unitPrefix:'지문', start:'2026-12-31', dows:[4,6], /* 목·토 · 첫 독해 12/31 목 */
+      passes:[ {label:'1회독', days:7}, {label:'2회독(오답)', days:6} ] },   /* 13일 창 · 지문 12개 × 2회독 = 하루 최대 2지문 */
+
+    /* v9 · 시험 뒤 Phase 3 (2/15~2/27, 12일) — 매일 국어·영어 마무리 3회독 (일요일 2/14·2/21·2/28 휴식) */
+    { id:'lit_fin', subject:'korean', kind:'passes', emoji:'📖', name:'자이스토리 문학 독해 3 · 마무리', short:'문학 마무리',
+      unitsKey:'lit', unitPrefix:'DAY', start:'2027-02-15', until:'2027-02-27', dows:null,
+      passes:[ {label:'3회독(실전)', days:12} ] },   /* 23 DAY / 12일 = 하루 최대 2 DAY */
+
+    { id:'vocab_fin', subject:'korean', kind:'passes', emoji:'🔤', name:'자이스토리 어휘 2 · 마무리', short:'어휘 마무리',
+      unitsKey:'vocab', unitPrefix:'DAY', start:'2027-02-15', until:'2027-02-27', dows:null,
+      passes:[ {label:'3회독(문맥 확인)', days:12} ] },   /* 21 DAY / 12일 = 하루 최대 2 DAY */
+
+    { id:'eng_gram_fin', subject:'english', kind:'passes', emoji:'✏️', name:'영어 문법 · 마무리', short:'문법 마무리',
+      unitsKey:'engGrammar', unitPrefix:'CH', start:'2027-02-15', until:'2027-02-27', dows:null,
+      passes:[ {label:'3회독(실전)', days:12} ] },   /* 12 CH / 12일 = 하루 1챕터 */
+
+    { id:'eng_read_fin', subject:'english', kind:'passes', emoji:'📄', name:'영어 독해 · 마무리', short:'독해 마무리',
+      unitsKey:'engRead', unitPrefix:'지문', start:'2027-02-15', until:'2027-02-27', dows:null,
+      passes:[ {label:'3회독(오답)', days:12} ] }   /* 12 지문 / 12일 = 하루 1지문 */
   ]
 };
 
@@ -1423,75 +1453,71 @@ const CONFIG = {
    ========================================================================== */
 const CURRICULUM = {
 
-  /* 한능검 — 6강부터(1~5강은 이미 들음 · presetDone 5) */
+  /* 한능검 개념 — 큰별쌤(최태성) 별별한국사 심화 6~40강 (1~5강은 이미 들음 · presetDone 5) */
   historyConcept: [
-    '6강 · 가야 연맹과 삼국의 대외 항쟁',
-    '7강 · 삼국의 경제·사회·문화',
-    '8강 · 삼국 통일과 신라 중대·하대',
-    '9강 · 발해의 건국·발전과 남북국 문화',
-    '10강 · 고려 태조~성종 통치 체제 정비',
-    '11강 · 이자겸의 난·묘청의 서경 천도·무신 정변',
-    '12강 · 대몽 항쟁·원 간섭기·공민왕 개혁',
-    '13강 · 고려의 경제와 사회 모습',
-    '14강 · 고려의 불교·유학·인쇄술·청자',
-    '15강 · 조선 건국과 태조~세종 기틀 마련',
-    '16강 · 세조~성종 통치 체제 완성',
-    '17강 · 4대 사화와 서원·향약·붕당 형성',
-    '18강 · 임진왜란·의병 활동 및 병자호란',
-    '19강 · 조선 전기 경제·사회·문화 (과전법~직전법)',
-    '20강 · 환국 정치와 영조·정조의 탕평책',
-    '21강 · 세도 정치·홍경래의 난·임술 농민 봉기',
-    '22강 · 조선 후기 수취 체제 개편·상품 화폐 경제',
-    '23강 · 실학의 발달과 서민 문화의 유행',
-    '24강 · 흥선대원군 개혁과 통상 수교 거부',
-    '25강 · 강화도 조약과 개화 정책 추진',
-    '26강 · 임오군란·갑신정변·동학 농민 운동',
-    '27강 · 갑오·을미개혁, 독립협회, 광무개혁',
-    '28강 · 을미·을사·정미의병과 애국 계몽 단체',
-    '29강 · 개항 이후 경제 침탈과 근대 문물 수용',
-    '30강 · 일제의 식민 통치 변화 (1910~40년대)',
-    '31강 · 3·1 운동의 배경·전개·의의',
-    '32강 · 대한민국 임시 정부의 수립과 활동',
-    '33강 · 1920년대 국내 실력 양성·사회 운동',
-    '34강 · 1920년대 만주 무장 독립 투쟁',
-    '35강 · 의열단·한인 애국단 활동',
-    '36강 · 신간회 등 민족 유일당 운동',
-    '37강 · 1930년대 이후 국내외 무장 투쟁',
-    '38강 · 민족 문화 수호 운동과 건국 준비',
-    '39강 · 광복과 대한민국 정부 수립',
-    '40강 · 현대사의 민주화와 통일 노력'
+    '6강 · 고대(통일신라, 발해)',
+    '7강 · 고대(경제, 사회)',
+    '8강 · 고대(문화 1)',
+    '9강 · 고대(문화 2)',
+    '10강 · 고려(초기 정치)',
+    '11강 · 고려(중기 정치~무신 정변)',
+    '12강 · 고려(외교)',
+    '13강 · 고려(경제, 사회)',
+    '14강 · 고려(문화 1)',
+    '15강 · 고려(문화 2)',
+    '16강 · 조선 전기(정치)',
+    '17강 · 조선(조직)',
+    '18강 · 조선 전기(외교)',
+    '19강 · 조선 전기(경제, 사회)',
+    '20강 · 조선 전기(문화 1)',
+    '21강 · 조선 전기(문화 2)',
+    '22강 · 조선 후기(정치)',
+    '23강 · 조선 후기(조직, 외교)',
+    '24강 · 조선 후기(경제)',
+    '25강 · 조선 후기(사회)',
+    '26강 · 조선 후기(문화 1)',
+    '27강 · 조선 후기(문화 2)',
+    '28강 · 개항기(흥선 대원군)',
+    '29강 · 개항기(개항~갑신정변)',
+    '30강 · 개항기(동학 농민 운동~대한 제국)',
+    '31강 · 개항기(국권 피탈과 저항)',
+    '32강 · 개항기(경제)',
+    '33강 · 개항기(문화)',
+    '34강 · 일제 강점기(식민 통치)',
+    '35강 · 일제 강점기(1910년대 저항)',
+    '36강 · 일제 강점기(1920년대 저항)',
+    '37강 · 일제 강점기(1930년대 이후 저항)',
+    '38강 · 현대(광복~6·25 전쟁)',
+    '39강 · 현대(민주주의 발전)',
+    '40강 · 현대(경제 발전과 통일 정책)'
   ],
 
-  historySeven: [
-    '7일의 기적 Day 1 · 선사~남북국 정독 + 사료·문화재 빈칸 테스트',
-    '7일의 기적 Day 2 · 고려 전체 정독 + 왕별 업적 정리',
-    '7일의 기적 Day 3 · 조선 전기 정독 + 사림·양난 흐름',
-    '7일의 기적 Day 4 · 조선 후기 정독 + 수취 제도·실학자 비교',
-    '7일의 기적 Day 5 · 흥선대원군~대한제국 + 1876~1910 연표',
-    '7일의 기적 Day 6 · 일제강점기 정독 + 독립운동 단체 비교표',
-    '7일의 기적 Day 7 · 광복~현대사 + 정부별 사건·통일 노력'
+  /* 문동균 1/4 특강 — 82회 심화 대비 전 범위 압축 특강 6강 (1/12~1/15, 4일에 배치) */
+  historySpecial: [
+    '1강 · 선사~고대',
+    '2강 · 고려 전체',
+    '3강 · 조선 전체',
+    '4강 · 개항기 전체',
+    '5강 · 일제강점기',
+    '6강 · 현대사'
   ],
 
-  /* 기출 500제 — 25문항씩 20일 (1~25, 26~50 … 476~500) */
+  /* 기출 600제·CBT — 22일(1/16~2/10) · 600문항을 22덩이로: 앞 6덩이 28문항 + 뒤 16덩이 27문항 = 600 */
   historyGichul: (function () {
     const out = [];
-    for (let i = 1; i <= 500; i += 25) out.push('기출 500제 [' + i + ' ~ ' + (i + 24) + '번] 풀이 + 5지선다 분석');
+    let n = 1;
+    for (let i = 0; i < 22; i++) {
+      const size = i < 6 ? 28 : 27;
+      out.push('기출 600제 [' + n + ' ~ ' + (n + size - 1) + '번] 풀이 + 오답 정리');
+      n += size;
+    }
     return out;
   })(),
 
+  /* 파이널 — 시험 전날 복습 + 전야제 (2/11~2/12 · 전날 2/12에는 고정 일정 '전야제 LIVE'도 함께) */
   historyFinal: [
-    '기출 오답 2회독 (1~250번) — 틀린 문항만',
-    '기출 오답 2회독 (251~500번) — 틀린 문항만',
-    '실전 모의고사 1회 (70분·OMR 마킹 연습)',
-    '실전 모의고사 2회 (점수 확인·취약 시대 보완)',
-    '약점 단권화 노트 전 범위 1회독',
-    '실전 모의고사 3회 + 지역사·문화재 점검',
-    '기출 오답만 3회독 (함정 선지 패턴 점검)',
-    '단권화 노트 + 별 채우기 빠른 회독',
-    '근현대사 연표·헌법 개정사·통일 선언 총정리',
-    '시험장용 요약 1~2장 + 준비물(수험표·신분증·사인펜)',
-    '전야제 LIVE 가볍게 보고 일찍 취침',
-    'D-DAY 응시 + 가답안 채점'
+    '전날 복습 ① — 기출 오답·약점 단권화 노트 빠른 회독',
+    '전날 복습 ② — 시험장용 요약 + 준비물(수험표·신분증·사인펜) 최종 확인'
   ],
 
   /* 국어 — 자이스토리 문학 독해 3 (23일) */
@@ -1724,12 +1750,13 @@ function subjectOf(it) {
   return b ? b.subject : 'custom';
 }
 
-/* 교재의 '단계' 목록 — 한능검은 그룹(개념강의 → 7일의 기적 → 기출 → 파이널), 나머지는 회독 */
+/* 교재의 '단계' 목록 — 한능검은 그룹(개념 별별한국사 → 문동균 1/4 특강 → 기출 600제·CBT → 파이널), 나머지는 회독 */
 function bookPhases(b) {
   if (b.kind === 'history') {
     return (b.groups || []).map(function (g) {
       return { kind: 'group', label: g.label, weight: Math.max(1, g.days || 1),
-               units: curUnits(g.unitsKey), lec: g.lec ? 1 : 0, review: g.review || '' };
+               units: curUnits(g.unitsKey), lec: g.lec ? 1 : 0, review: g.review || '',
+               extraLast: g.extraLast ? 1 : 0 };
     });
   }
   const passes = (b.passes && b.passes.length) ? b.passes : [{ label: '1회독' }];
@@ -1745,7 +1772,7 @@ function bookPhases(b) {
 /* 정규 진도가 들어가는 날 — 일요일(restDows)은 통째로 비우고, 교재 요일(dows)도 지킨다 */
 function isRestDow(dow) { return (CONFIG.plan.restDows || []).indexOf(dow) >= 0; }
 function isRestDay(d) { return isRestDow(dowOf(d)); }
-/* v8 · 방학 전 적응기(12/22~12/30) — 이 기간에는 한능검만 하고 국어·영어는 12/31 방학부터 */
+/* v9 · 방학 전 적응기(12/23~12/30) — 이 기간에는 한능검만 하고 국어·영어는 12/31 방학부터 */
 function isPreVacation(d) {
   const v = CONFIG.vacation;
   return !!(v && d >= CONFIG.app.start && d <= v.schoolEnd);
@@ -1758,7 +1785,8 @@ function studyDates(b, from, to) {
   let d = from, guard = 0;
   while (d <= to && guard++ < 800) {
     const dow = dowOf(d);
-    if (!isRestDow(dow) && (!b.dows || !b.dows.length || b.dows.indexOf(dow) >= 0)) out.push(d);
+    /* v9 · 시험 당일은 정규 진도 0 — until(2/27) 교재(영어 단어)가 시험일을 건너뛰게 한다 */
+    if (d !== CONFIG.exam.date && !isRestDow(dow) && (!b.dows || !b.dows.length || b.dows.indexOf(dow) >= 0)) out.push(d);
     d = addD(d, 1);
   }
   return out;
@@ -1811,8 +1839,11 @@ function placePhase(plan, b, ph, span) {
   }
   /* 그룹형(한능검) */
   const U = ph.units.length;
+  /* v9 · extraLast: 하루 몫을 floor 로 고르게 나누고 남는 강의는 마지막 날에 — 35강/17일 = 2강씩 + 1/11 마지막 날 3강(38~40강) */
+  const base = Math.floor(U / n), extra = ph.extraLast ? (U - base * n) : -1;
   for (let i = 0; i < n; i++) {
-    const a = Math.round(i * U / n), z = Math.round((i + 1) * U / n);
+    const a = extra >= 0 ? i * base : Math.round(i * U / n);
+    const z = extra >= 0 ? (i === n - 1 ? U : (i + 1) * base) : Math.round((i + 1) * U / n);
     let put = 0;
     for (let k = a; k < z && k < U; k++) {
       pushItem(plan, span[i], { book: b.id, tag: ph.label, text: ph.units[k], lec: ph.lec ? 1 : 0, unit: k + 1 });
@@ -1824,7 +1855,8 @@ function placePhase(plan, b, ph, span) {
 
 /* 교재 하나 — 시작일~시험일의 '학습일'만 써서 모든 단계를 완주시킨다 */
 function buildBook(plan, b) {
-  const deadline = CONFIG.plan.deadline || CONFIG.exam.date;
+  /* v9 · 교재별 마감일(b.until)이 있으면 그날까지 — 시험 뒤 마무리 교재(*_fin) · 단어 3회독용 */
+  const deadline = b.until || CONFIG.plan.deadline || CONFIG.exam.date;
   const days = studyDates(b, b.start || CONFIG.app.start, deadline);
   if (days.length) {
     const phases = bookPhases(b);
@@ -1960,7 +1992,7 @@ function subjectEmoji(id) {
 function hatchCls(n) { return n > 0 ? 'h' + Math.min(5, n) : ''; }
 function tagCls(t) {
   if (t.indexOf('개념') === 0) return 'b';
-  if (t.indexOf('7일') === 0) return 'g';
+  if (t.indexOf('특강') >= 0) return 'g';
   if (t.indexOf('기출') === 0) return 'o';
   if (t.indexOf('파이널') === 0) return 'r';
   if (t.indexOf('복습') >= 0) return 'v';
@@ -1981,18 +2013,27 @@ function renderHeader() {
     CONFIG.subjects.map(function (s) { return s.name + ' ' + s.weight; }).join(' · ');
 }
 
-/* v8 · 상단 방학 단계 배지 — 12/22~12/30 한능검만 / 12/31 방학부터 국어·영어 */
+/* v9 · 상단 방학 단계 배지 — 12/23~12/30 한능검만 / 12/31~2/12 요일별 로테이션 / 2/14~ 시험 후 마무리 */
+function phaseOf(d) {
+  const v = CONFIG.vacation;
+  if (!v || d < CONFIG.app.start || d > CONFIG.app.end) return '';
+  if (d <= v.schoolEnd) return 'pre';
+  if (d <= CONFIG.exam.date) return 'main';
+  return 'post';
+}
 function renderPhaseBadge(d) {
   const b = el('phase-badge');
   if (!b) return;
   const v = CONFIG.vacation;
-  if (!v || d < CONFIG.app.start || d > CONFIG.exam.date) { b.style.display = 'none'; b.innerHTML = ''; return; }
-  const pre = d <= v.schoolEnd;
-  const txt = pre ? v.badgePre : v.badgePost;
+  const ph = phaseOf(d);
+  if (!ph) { b.style.display = 'none'; b.innerHTML = ''; return; }
+  const txt = ph === 'pre' ? v.badgePre : (ph === 'main' ? v.badgePost : v.badgePostExam);
+  const ico = ph === 'pre' ? '🛡️' : (ph === 'main' ? '🎒' : '🏁');
+  const cls = ph === 'pre' ? 'pre' : (ph === 'main' ? 'post' : 'postexam');
   const cut = txt.indexOf(' · ');
   b.style.display = '';
-  b.className = 'phasebar ' + (pre ? 'pre' : 'post');
-  b.innerHTML = '<span class="pico">' + (pre ? '🛡️' : '🎒') + '</span><span><b>' +
+  b.className = 'phasebar ' + cls;
+  b.innerHTML = '<span class="pico">' + ico + '</span><span><b>' +
     esc(cut > 0 ? txt.slice(0, cut) : txt) + '</b>' + esc(cut > 0 ? txt.slice(cut) : '') + '</span>';
 }
 
@@ -2052,13 +2093,13 @@ function renderToday() {
   const p1 = el('prio-1-sub');
   if (p1) p1.textContent = rest ? esc(restDowLabel()) + ' · 쉬는 날' : '오늘 ' + st.n + '개 · ' + st.done + ' 완료';
 
-  /* v8 · 상단 방학 단계 배지 (선택한 날짜 기준) */
+  /* v9 · 상단 방학 단계 배지 (선택한 날짜 기준 — 적응기 / 로테이션 / 시험 후) */
   renderPhaseBadge(d);
 
-  /* 그날 목록 — 일요일은 비우고, 방학 전 적응기에는 한능검만 담겨 있다 */
+  /* 그날 목록 — 일요일은 비우고, 방학 전 적응기에는 한능검만 · 이후엔 한능검 + 그날의 국어/영어 */
   const list = dayList(d);
 
-  /* 시간 배분 스택바 — 그날 실제로 있는 과목만 (방학 전 적응기 = 한능검 100%) */
+  /* 시간 배분 스택바 — 그날 실제로 있는 과목만 (방학 전 = 한능검 100%, 로테이션 날 = 한능검 + 국어 or 영어) */
   const bb = el('budget-bar');
   const bl = el('budget-legend');
   if (bb && bl) {
@@ -2197,17 +2238,20 @@ function missedItems(d) {
 
 function renderRestDay(d) {
   const missed = missedItems(d);
-  const pre = isPreVacation(d);
+  const ph = phaseOf(d);
   let h = '<div class="card restday">' +
     '<div class="rdtop"><span class="rdico">🌤</span><div>' +
       '<b class="rdttl">오늘은 ' + esc(restDowLabel()) + ' · 정규 진도 휴식일</b>' +
-      '<div class="sub">' + (pre
+      '<div class="sub">' + (ph === 'pre'
         ? '오늘 정규 진도는 <b>0개</b> — 방학 전 적응기라 <b>한능검만</b> 월~토로 나눠 담았어요. 국어·영어는 ' + esc(mdOf(CONFIG.vacation.from)) + ' 방학부터. 푹 쉬세요.'
-        : '오늘 정규 진도는 <b>0개</b> — 한능검·국어·영어 모두 월~토로 다시 나눠 담았어요. 푹 쉬세요.') + '</div>' +
+        : (ph === 'post'
+          ? '오늘 정규 진도는 <b>0개</b> — 한능검 시험은 끝났고, 남은 방학(2/15~2/27)은 <b>예비 중3 국어·영어 마무리</b>만 매일 담았어요. 푹 쉬세요.'
+          : '오늘 정규 진도는 <b>0개</b> — 한능검 + 월·수·금 국어 / 화·목·토 영어로 월~토에 나눠 담았어요. 푹 쉬세요.')) + '</div>' +
     '</div></div>' +
     '<div class="rdchips">' +
-      (pre ? '<span class="chip blue">🛡️ 방학 전 적응기 · 한능검만 집중</span>'
-           : '<span class="chip blue">📕 한능검 50 · 📖 국어 30 · 🔤 영어 20</span>') +
+      (ph === 'pre' ? '<span class="chip blue">🛡️ 방학 전 적응기 · 한능검만 집중</span>'
+        : (ph === 'post' ? '<span class="chip violet">🏁 시험 후 마무리 · 국어·영어 마무리 집중</span>'
+          : '<span class="chip blue">📕 한능검 · 📖 국어(월·수·금) · 🔤 영어(화·목·토)</span>')) +
       '<span class="chip gold">⏱ 시간 칸 · 타이머는 오늘도 그대로</span>' +
     '</div></div>';
   /* 밀린 것 보충은 '선택' — 일요일 화면에 진도처럼 보이지 않게 접어 둔다 */
@@ -2252,7 +2296,7 @@ function renderTimeBrief() {
     const dItems = dayList(d).filter(function (it) { return !it.rest; });
     const haveGoal = {};
     dItems.forEach(function (it) { haveGoal[subjectOf(it)] = 1; });
-    /* v8 · 방학 전 적응기처럼 그날 없는 과목(국어·영어)은 목표 시각 칸도 띄우지 않는다 */
+    /* v9 · 로테이션으로 그날 없는 과목(국어/영어)은 목표 시각 칸도 띄우지 않는다 */
     const goalSubs = CONFIG.subjects.filter(function (s) { return rest || haveGoal[s.id]; });
     (goalSubs.length ? goalSubs : CONFIG.subjects).forEach(function (s) {
       const target = Store.get('time:' + d + ':' + s.id) || s.target;
@@ -2486,9 +2530,9 @@ function renderCal() {
 }
 function monthNote(ym) {
   const map = {
-    '2026-12': '12/22 시작 · 12/30 방학식 전까지 한능검만 · 12/31 국어·영어 시작',
-    '2027-01': '원서접수 1/12 · 기출 500제',
-    '2027-02': '2/13 한능검 시험'
+    '2026-12': '12/23 시작 · 12/30 방학식 전까지 한능검만 · 12/31 방학(영어 시작) · 1/1 국어 시작',
+    '2027-01': '1/11 별별한국사 40강 완주 · 1/12~ 문동균 1/4 특강·기출 600제 · 원서접수 1/12',
+    '2027-02': '2/10 기출 600제 완주 · 2/11~ 전날 복습 · 2/13 한능검 시험 · 2/15~ 국어·영어 마무리'
   };
   return map[ym] || '';
 }
@@ -2668,7 +2712,9 @@ function renderGuide() {
     '과목 비중 ' + CONFIG.subjects.map(function (s) { return s.name + ' ' + s.weight; }).join(' : ') +
     ' (하루 ' + CONFIG.budget.totalMinutes + '분 기준)<br>' +
     '수학은 학원에서 하므로 앱에 넣지 않았어요. 영어는 문법 · 단어 · 독해 3파트로 나눴습니다.<br>' +
-    '🛡️ v8(방학 전 적응기): 방학식 ' + CONFIG.vacation.schoolEnd + ' 전까지(12/22~12/30)는 한능검만 집중 · 국어·영어는 ' + CONFIG.vacation.from + ' 방학부터 시작.<br>' +
+    '🛡️ v9 (12/23 시작 · 요일별 로테이션 새 판): 12/23(수) 1일차 · 한능검 6~40강을 1/11(월)까지 완주 → 1/12~ 문동균 1/4 특강 → 기출 600제·CBT + 오답 → 2/11~ 전날 복습 → 2/13 시험.<br>' +
+    '한능검 하이브리드: 개념은 큰별쌤(최태성) 별별한국사 심화 6~40강 + 책·별 채우기 · 기출·파이널은 문동균 1/4 특강 + 기출 600제(CBT) + 오답 정리.<br>' +
+    '방학 전(12/23~12/30)은 한능검만 · ' + CONFIG.vacation.from + ' 방학부터 요일별 로테이션 — 월·수·금 국어(문학·어휘) / 화·목·토 영어(단어 하루 30개·문법·독해) · 일요일 휴식 · 2/15~2/27 예비 중3 국어·영어 마무리.<br>' +
     '⏱ 시간 탭: 과목별 순공 타이머(스톱워치·25분·50분·직접) + 날짜별 고정 시간표 + 코드 붙여넣기.<br>' +
     '⚡ v6(노베에서 인서울): 순공 기준 평일 3시간 · 주말 5시간(인강·학원 제외) · 집중도(상/중/하) · 📝 당일 백지복습 · 🔁 누적복습 · 둠스데이 퀘스트 XP · 오늘의 보상 · 습관 점검표 20 · 환경 체크.';
 }
