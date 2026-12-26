@@ -1,7 +1,7 @@
 {
   "name": "겨울방학 계획",
   "short_name": "겨울방학 계획",
-  "description": "겨울방학 학습 플래너 · 한능검 50 · 국어 30 · 영어 20",
+  "description": "겨울방학 시계 타임테이블 플래너 · 하루 4시간 30분 · 한능검 문동균 루트",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
