@@ -113,9 +113,9 @@ main.scroll::-webkit-scrollbar{display:none}
 .dh-date{font-size:20px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
 .dh-date span{font-size:14px;font-weight:800;color:var(--txt2);margin-left:2px}
 .dh-dday{flex:0 0 auto;font-size:12px;font-weight:900;padding:4px 9px;border-radius:10px;background:var(--goldSoft);border:1px solid rgba(242,190,99,.4);color:var(--gold)}
-.dh-phase{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--txt2);line-height:1.45}
+.dh-phase{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--txt2);line-height:1.45;word-break:keep-all}
 .dh-ev{display:flex;flex-direction:column;gap:4px}
-.dh-ev .evrow{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;font-weight:800;line-height:1.4;padding:6px 9px;border-radius:11px;background:var(--goldSoft);border:1px solid rgba(242,190,99,.26);color:#F8DFAE}
+.dh-ev .evrow{display:flex;align-items:flex-start;gap:6px;font-size:11.5px;font-weight:800;line-height:1.4;padding:6px 9px;border-radius:11px;background:var(--goldSoft);border:1px solid rgba(242,190,99,.26);color:#F8DFAE;word-break:keep-all}
 .dh-ev .evrow.red{background:var(--redSoft);border-color:rgba(255,106,95,.3);color:#FFC0BA}
 
 /* ---------- 목표 게이지 + 시계 ---------- */
@@ -128,7 +128,7 @@ main.scroll::-webkit-scrollbar{display:none}
 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2FD597,#7BFFC9);transition:width .35s ease}
 .bar.gold i{background:linear-gradient(90deg,#E9B45B,#FFE1A8)}
-.gsub{font-size:10.5px;font-weight:700;color:var(--txt3);padding:0 2px 2px}
+.gsub{font-size:10.5px;font-weight:700;color:var(--txt3);padding:0 2px 2px;word-break:keep-all}
 
 .clockwrap{position:relative;width:100%;max-width:376px;margin:2px auto 0;aspect-ratio:1/1}
 .clockwrap svg{width:100%;height:100%;display:block;overflow:visible;touch-action:manipulation}
