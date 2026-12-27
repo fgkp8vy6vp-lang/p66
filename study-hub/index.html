@@ -409,8 +409,14 @@ const BOOKS_DATA = [{"id":"ko-checkcheck-31","name":"체크체크 교과서편 �
   const ARC_TYPES = ['전체', 'PDF', '영상', '정리글'];
   const SUBJ_COLOR = { '국어': 'var(--s-blue)', '영어': 'var(--s-violet)', '수학': 'var(--s-orange)', '과학': 'var(--s-green)', '역사': 'var(--s-brown)' };
   const CAT_COLOR = { '한능검': 'var(--s-brown)', '국어': 'var(--s-blue)', '영어': 'var(--s-violet)', '수학': 'var(--s-orange)', '공부법': 'var(--s-green)' };
-  const tierOf = (b) => { const t = Number(b && b.diff); return (t >= 1 && t <= 5) ? t : 5; };
-  const tierMeta = (t) => DIFF_TIERS[(Number(t) >= 1 && Number(t) <= 5) ? Number(t) - 1 : 4];
+  const tierNum = (v) => {
+    const n = parseInt(v, 10);
+    if (n >= 1 && n <= 5) return n;
+    const m = String(v == null ? '' : v).match(/[1-5]/);
+    return m ? Number(m[0]) : 5;
+  };
+  const tierOf = (b) => tierNum(b && b.diff);
+  const tierMeta = (t) => DIFF_TIERS[tierNum(t) - 1];
 
   const S = {
     tab: sget('sh.tab') || 'books',
@@ -463,8 +469,7 @@ const BOOKS_DATA = [{"id":"ko-checkcheck-31","name":"체크체크 교과서편 �
   }
 
   function diffBadge(diff) {
-    const t = Number(diff);
-    const m = DIFF_TIERS[(t >= 1 && t <= 5) ? t - 1 : 4];
+    const m = DIFF_TIERS[tierNum(diff) - 1];
     const lv = 6 - m.tier;   // 1티어 = 5칸(가장 어려움) … 5티어 = 1칸
     let dots = '';
     for (let i = 1; i <= 5; i++) dots += '<i' + (i <= lv ? ' class="on"' : '') + '></i>';
