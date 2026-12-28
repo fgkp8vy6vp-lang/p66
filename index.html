@@ -1287,7 +1287,7 @@ function applyTheme(){
   if (tp && tp.classList) tp.classList.toggle('on', th === 'pastel');
   if (td && td.classList) td.classList.toggle('on', th === 'dark');
   const sub = el('h-sub');
-  if (sub) sub.textContent = (th === 'dark' ? '🌙 다크 24시간 원판' : '☀️ 파스텔') + ' · 12/27 ~ 2/13 · 하루 4시간 50분~5시간';
+  if (sub) sub.textContent = (th === 'dark' ? '🌙 다크' : '☀️ 파스텔') + ' · 12/27 ~ 2/13 · 하루 4시간 50분~5시간';
   try {
     const r = document.documentElement.style;
     if (THEME_IMAGES.main) r.setProperty('--hero', 'url(' + THEME_IMAGES.main + ')');
