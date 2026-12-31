@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="스터디 허브">
+<meta name="theme-color" content="#F6F7F9">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<title>스터디 허브</title>
+<!--
+  스터디 허브 · 고정 주소 실시간 로더 (v1, 2027-01-01)
+  ==========================================================================
+  이 파일은 이제 바뀌지 않는 '고정 문'이다. 사파리 홈 화면에는 이 파일 주소 하나만
+  추가해 두면, 앱을 열 때마다 아래 순서로 fgkp8vy6vp-lang/p66 main 브랜치의
+  최신 study-hub/index.html을 받아와 그대로 실행한다. (교재·조합·공부법 탭·UI·기능 전부 최신)
+    1) GitHub Contents API (api.github.com ... contents/study-hub/index.html?ref=main · cache no-store)
+       → 최신 blob sha + base64 content → Uint8Array + TextDecoder('utf-8')로 디코딩 (한글 안 깨짐)
+    2) 실패(네트워크·API 한도 60/시간) → raw.githubusercontent.com/.../main/study-hub/index.html?t=<시각>
+    3) 실패 → localStorage 캐시 (sh_loader_cached_html / sh_loader_cached_sha)
+    4) 캐시도 없음 → cdn.jsdelivr.net/gh/...@main/study-hub/index.html
+    5) 모두 실패 → 안내 + '다시 시도' 버튼
+  성공하면 localStorage 캐시를 갱신하고 document.open → document.write → document.close로
+  index.html 전체를 이 문서에 덮어써 앱을 실행한다. 표지(covers/...)는 이 파일과 같은
+  study-hub/ 폴더 기준 상대 경로라 그대로 열리고, 공부자료 파일은 앱 안의 절대 주소
+  (rawcdn.githack.com/.../main/study-hub/files/)를 쓴다.
+  앱 실행 뒤에는 작은 감시 스크립트를 덧붙여, 앱을 다시 켰을 때(visibilitychange) 최신
+  커밋 내용이 바뀌었으면 자동으로 새로고침한다(상세 시트가 열려 있으면 다음 기회에).
+-->
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #F6F7F9; color: #111214; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; min-height: 100dvh;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box;
+  }
+  @media (prefers-color-scheme: dark) { html, body { background: #101114; color: #F4F5F7; } }
+  .splash { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; text-align: center; }
+  .spin {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 5px solid #E3E6EB; border-top-color: #111214;
+    animation: sp .9s linear infinite;
+  }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .t { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .s { font-size: 13px; color: #5F656E; min-height: 18px; }
+  @media (prefers-color-scheme: dark) { .spin { border-color: #2A2D34; border-top-color: #F4F5F7; } .s { color: #B6BAC4; } }
+  .err {
+    display: none; margin-top: 4px; padding: 14px 16px; border-radius: 14px;
+    background: #FFFFFF; border: 1px solid #E3E6EB; font-size: 13px; line-height: 1.55;
+    color: #33363B; max-width: 300px;
+  }
+  .err.on { display: block; }
+  .err button {
+    margin-top: 10px; padding: 9px 18px; border-radius: 999px; border: 0;
+    background: #111214; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  body.err-mode .spin { display: none; }
+</style>
+</head>
+<body>
+<div class="splash" id="sh-splash">
+  <div class="spin" aria-hidden="true"></div>
+  <div class="t">스터디 허브</div>
+  <div class="s" id="sh-splash-msg">최신 버전 불러오는 중…</div>
+  <div class="err" id="sh-err">
+    <div id="sh-err-msg"></div>
+    <button type="button" onclick="location.reload()">다시 시도</button>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var REPO = 'fgkp8vy6vp-lang/p66';
+  var FILE = 'study-hub/index.html';
+  var REF = 'main';
+  var K_HTML = 'sh_loader_cached_html';
+  var K_SHA = 'sh_loader_cached_sha';
+  var K_VER = 'sh_loader_cached_ver';
+  var K_AT = 'sh_loader_cached_at';
+  var API_URL = 'https://api.github.com/repos/' + REPO + '/contents/' + FILE + '?ref=' + REF;
+  var RAW_URL = 'https://raw.githubusercontent.com/' + REPO + '/' + REF + '/' + FILE;
+  var JSD_URL = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + REF + '/' + FILE;
+  var TIMEOUT = 8000;
+
+  var msgEl = document.getElementById('sh-splash-msg');
+  function setMsg(t) { if (msgEl) msgEl.textContent = t; }
+
+  /* 내용 지문 (FNV-1a 32bit) — 감시 스크립트와 같은 계산식을 쓴다 */
+  function shHash(s) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16);
+  }
+
+  /* base64 → UTF-8 텍스트 (한글 깨짐 방지: Uint8Array + TextDecoder) */
+  function b64ToText(b64) {
+    var bin = atob(String(b64).replace(/\s+/g, ''));
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function looksLikeApp(html) {
+    return typeof html === 'string' && html.length > 50000 &&
+      html.indexOf('<!DOCTYPE html>') !== -1 &&
+      html.indexOf('id="book-cards"') !== -1 &&
+      html.indexOf('BOOKS_DATA') !== -1 &&
+      html.indexOf('ARCHIVE_DATA') !== -1 &&
+      html.indexOf('</html>') !== -1;
+  }
+
+  function fetchTimeout(url, opts, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (done) return; done = true;
+        if (ctl) { try { ctl.abort(); } catch (e) {} }
+        reject(new Error('timeout'));
+      }, ms);
+      var o = {};
+      if (opts) for (var k in opts) o[k] = opts[k];
+      if (ctl) o.signal = ctl.signal;
+      fetch(url, o).then(function (r) {
+        if (done) return;
+        clearTimeout(timer);
+        if (!r.ok) { done = true; reject(new Error('HTTP ' + r.status)); return; }
+        done = true; resolve(r);
+      }, function (e) {
+        if (done) return;
+        clearTimeout(timer); done = true; reject(e);
+      });
+    });
+  }
+
+  /* 1순위: GitHub Contents API — 최신 blob sha + base64 content */
+  function fromApi() {
+    return fetchTimeout(API_URL, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } }, TIMEOUT)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.type !== 'file' || !j.content || !j.sha) throw new Error('API 응답 형식 오류');
+        var html = b64ToText(j.content);
+        if (!looksLikeApp(html)) throw new Error('앱 HTML 아님');
+        return { html: html, sha: String(j.sha), from: 'api' };
+      });
+  }
+
+  /* 2순위: raw.githubusercontent.com — API 한도 없음, 캐시 무효화용 t=<시각> */
+  function fromRaw() {
+    return fetchTimeout(RAW_URL + '?t=' + Date.now(), { cache: 'no-store' }, TIMEOUT)
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        if (!looksLikeApp(html)) throw new Error('앱 HTML 아님');
+        return { html: html, sha: 'h:' + shHash(html), from: 'raw' };
+      });
+  }
+
+  /* 4순위: jsDelivr */
+  function fromJsdelivr() {
+    return fetchTimeout(JSD_URL, { cache: 'no-store' }, TIMEOUT)
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        if (!looksLikeApp(html)) throw new Error('앱 HTML 아님');
+        return { html: html, sha: 'h:' + shHash(html), from: 'jsdelivr' };
+      });
+  }
+
+  function readCache() {
+    try {
+      var html = localStorage.getItem(K_HTML);
+      if (looksLikeApp(html)) {
+        var ver = localStorage.getItem(K_VER) || shHash(html);
+        return { html: html, sha: localStorage.getItem(K_SHA) || ('h:' + ver), ver: ver, from: 'cache' };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function writeCache(html, sha, ver) {
+    try {
+      localStorage.setItem(K_HTML, html);
+      localStorage.setItem(K_SHA, sha);
+      localStorage.setItem(K_VER, ver);
+      localStorage.setItem(K_AT, String(Date.now()));
+    } catch (e) {}
+  }
+
+  /* 앱을 다시 켰을 때 새 커밋이 있으면 스스로 새로고침하는 감시 스크립트 소스 */
+  function watchdogFactory(cfg) {
+    function shHash(s) {
+      var h = 0x811c9dc5;
+      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+      return (h >>> 0).toString(16);
+    }
+    var API = 'https://api.github.com/repos/fgkp8vy6vp-lang/p66/contents/study-hub/index.html?ref=main';
+    var RAW = 'https://raw.githubusercontent.com/fgkp8vy6vp-lang/p66/main/study-hub/index.html?t=';
+    var last = Date.now(), busy = false;
+    function decode(b64) {
+      var bin = atob(String(b64).replace(/\s+/g, ''));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+    function sheetOpen() {
+      var s = document.getElementById('sheet');
+      return !!(s && s.classList && s.classList.contains('open'));
+    }
+    function check(force) {
+      if (busy) return;
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      if (!force && Date.now() - last < 15000) return;
+      if (sheetOpen()) return;
+      last = Date.now(); busy = true;
+      function changed(html) { return typeof html === 'string' && html.indexOf('id="book-cards"') !== -1 && shHash(html) !== cfg.ver; }
+      fetch(API, { cache: 'no-store', headers: { 'Accept': 'application/vnd.github+json' } })
+        .then(function (r) { if (!r.ok) throw new Error('api ' + r.status); return r.json(); })
+        .then(function (j) { busy = false; if (j && j.content && changed(decode(j.content))) location.reload(); })
+        .catch(function () {
+          return fetch(RAW + Date.now(), { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error('raw ' + r.status); return r.text(); })
+            .then(function (t) { busy = false; if (changed(t)) location.reload(); })
+            .catch(function () { busy = false; });
+        });
+    }
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) check(false); });
+    window.addEventListener('focus', function () { check(false); });
+    window.__shLoader = { check: check, ver: cfg.ver };
+  }
+
+  /* 홈 화면 웹앱으로 추가할 때 시작 주소가 loader.html(이 고정 문)이 되도록 앱 HTML에서 manifest 링크를 떼어 낸다. */
+  function prepareHtml(html) {
+    var out = html.replace(/<link\b[^>]*\brel=["']manifest["'][^>]*>\s*/i, '');
+    return out;
+  }
+
+  function renderApp(html, ver) {
+    var wd = '<scr' + 'ipt>(' + watchdogFactory.toString() + ')(' + JSON.stringify({ ver: ver }) + ');</scr' + 'ipt>';
+    try { document.open(); document.write(prepareHtml(html)); document.write(wd); document.close(); }
+    catch (e) { renderError(e); }
+  }
+
+  function renderError(e) {
+    document.body.classList.add('err-mode');
+    setMsg('불러오지 못했어요');
+    var box = document.getElementById('sh-err');
+    var m = document.getElementById('sh-err-msg');
+    if (m) m.textContent = '인터넷 연결을 확인하고 다시 시도해 주세요. 한 번이라도 앱을 열었던 기기라면 저장된 최신 버전으로 열립니다.';
+    if (box) box.classList.add('on');
+  }
+
+  function finish(res) {
+    var ver = shHash(res.html);
+    if (res.from !== 'cache') writeCache(res.html, res.sha, ver);
+    renderApp(res.html, ver);
+  }
+
+  function start() {
+    var cache = readCache();
+    setMsg('최신 버전 불러오는 중…');
+    fromApi()
+      .catch(fromRaw)
+      .then(function (res) { finish(res); })
+      .catch(function () {
+        if (cache) { setMsg('저장된 버전으로 여는 중…'); finish(cache); return; }
+        setMsg('다른 주소로 다시 시도 중…');
+        fromJsdelivr()
+          .then(function (res) { finish(res); })
+          .catch(function (e) { renderError(e); });
+      });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>
